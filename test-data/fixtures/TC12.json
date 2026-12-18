@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Ironbark Facilities Pty Ltd",
+  "vendor_abn": "39 308 659 124",
+  "invoice_number": "IFM-3322",
+  "invoice_date": "2026-11-20",
+  "due_date": "2026-12-20",
+  "po_number": "PO-1006",
+  "currency": "AUD",
+  "contact_email": "accounts@ironbarkfm.example",
+  "bank_bsb": "000-105",
+  "bank_account": "10050005",
+  "lines": [
+    {
+      "description": "Emergency repair callout",
+      "quantity": 3,
+      "unit_price": 500,
+      "line_total": 1500
+    }
+  ],
+  "subtotal": 1500,
+  "gst": 150,
+  "total": 1650
+}

@@ -1,0 +1,5 @@
+person_id,name,role,can_approve,approval_limit_cents
+P01,Sam Ito,AP clerk,false,0
+P02,Mia Chen,AP clerk,false,0
+P03,Priya Nair,Finance Manager,true,2500000
+P04,Daniel Okafor,CFO,true,25000000

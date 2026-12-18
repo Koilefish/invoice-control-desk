@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Harbourline IT Services Pty Ltd",
+  "vendor_abn": "67 670 415 283",
+  "invoice_number": "HIT-5503",
+  "invoice_date": "2026-12-05",
+  "due_date": "2027-01-04",
+  "po_number": "PO-1003",
+  "currency": "AUD",
+  "contact_email": "accounts@harbourline-it.example",
+  "bank_bsb": "000-103",
+  "bank_account": "10030003",
+  "lines": [
+    {
+      "description": "Server migration project, milestone 2",
+      "quantity": 1,
+      "unit_price": 18000,
+      "line_total": 18000
+    },
+    {
+      "description": "Migration engineering (hours)",
+      "quantity": 40,
+      "unit_price": 250,
+      "line_total": 10000
+    }
+  ],
+  "subtotal": 28000,
+  "gst": 2800,
+  "total": 30800
+}

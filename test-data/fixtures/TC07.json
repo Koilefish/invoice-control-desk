@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Bluegum Office Supplies Pty Ltd",
+  "vendor_abn": "88 512 938 476",
+  "invoice_number": "BOS-2026-0117",
+  "invoice_date": "2026-12-01",
+  "due_date": "2026-12-31",
+  "po_number": "PO-1002",
+  "currency": "AUD",
+  "contact_email": "accounts@bluegumoffice.example",
+  "bank_bsb": "000-102",
+  "bank_account": "10020002",
+  "lines": [
+    {
+      "description": "A4 copy paper, 500 sheets (carton)",
+      "quantity": 40,
+      "unit_price": 12.5,
+      "line_total": 500
+    },
+    {
+      "description": "Laser toner cartridge, black",
+      "quantity": 5,
+      "unit_price": 140,
+      "line_total": 700
+    }
+  ],
+  "subtotal": 1200,
+  "gst": 120,
+  "total": 1320
+}

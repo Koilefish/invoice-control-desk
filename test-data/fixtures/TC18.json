@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Bluegum Office Supplies Pty Ltd",
+  "vendor_abn": "88 512 938 477",
+  "invoice_number": "BOS-2026-0123",
+  "invoice_date": "2026-12-08",
+  "due_date": "2027-01-07",
+  "po_number": "PO-1002",
+  "currency": "AUD",
+  "contact_email": "accounts@bluegumoffice.example",
+  "bank_bsb": "000-102",
+  "bank_account": "10020002",
+  "lines": [
+    {
+      "description": "Archive boxes, pack of 10",
+      "quantity": 20,
+      "unit_price": 25,
+      "line_total": 500
+    }
+  ],
+  "subtotal": 500,
+  "gst": 50,
+  "total": 550
+}

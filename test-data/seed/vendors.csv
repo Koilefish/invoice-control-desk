@@ -1,0 +1,6 @@
+vendor_id,legal_name,abn,email_domain,bsb,account_number,default_gl_code,active
+V01,Southern Cross Freight Pty Ltd,27836142907,southerncrossfreight.example,000-101,10010001,6100,true
+V02,Bluegum Office Supplies Pty Ltd,88512938476,bluegumoffice.example,000-102,10020002,6200,true
+V03,Harbourline IT Services Pty Ltd,67670415283,harbourline-it.example,000-103,10030003,6300,true
+V04,Wattle Creek Catering Pty Ltd,46945027318,wattlecreek.example,000-104,10040004,6400,true
+V05,Ironbark Facilities Pty Ltd,39308659124,ironbarkfm.example,000-105,10050005,6500,true

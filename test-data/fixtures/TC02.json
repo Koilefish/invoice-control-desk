@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Southern Cross Freight Pty Ltd",
+  "vendor_abn": "27 836 142 907",
+  "invoice_number": "SCF-482",
+  "invoice_date": "2026-12-04",
+  "due_date": "2027-01-03",
+  "po_number": "PO-1001",
+  "currency": "AUD",
+  "contact_email": "accounts@southerncrossfreight.example",
+  "bank_bsb": "000-101",
+  "bank_account": "10010001",
+  "lines": [
+    {
+      "description": "Pallet freight, Sydney to Melbourne",
+      "quantity": 7,
+      "unit_price": 250,
+      "line_total": 1750
+    },
+    {
+      "description": "Tail-lift and handling surcharge",
+      "quantity": 1,
+      "unit_price": 700,
+      "line_total": 700
+    }
+  ],
+  "subtotal": 2450,
+  "gst": 245,
+  "total": 2695
+}

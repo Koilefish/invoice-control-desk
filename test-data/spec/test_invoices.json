@@ -1,0 +1,267 @@
+{
+  "_note": "Source of truth for the 20 Invoice Control Desk test invoices. All names, ABNs, addresses and bank details are invented. Amounts are strings so no float rounding creeps in. tools/make_test_invoices.py reads this file.",
+  "meta": {
+    "currency": "AUD",
+    "gst_rate": "0.10",
+    "approval_limit_cents": 500000,
+    "po_tolerance_pct": 2,
+    "split_window_days": 7,
+    "lookalike_max_distance": 2
+  },
+  "buyer": {
+    "name": "Koala Ridge Outfitters Pty Ltd",
+    "address": "12 Sample Road, Exampleton NSW 2999"
+  },
+  "vendors": [
+    {"vendor_id": "V01", "legal_name": "Southern Cross Freight Pty Ltd", "abn_body": "836142907", "email_domain": "southerncrossfreight.example", "bsb": "000-101", "account_number": "10010001", "default_gl_code": "6100", "active": true, "address": "Unit 3, 45 Demo Street, Sampleton NSW 2998"},
+    {"vendor_id": "V02", "legal_name": "Bluegum Office Supplies Pty Ltd", "abn_body": "512938476", "email_domain": "bluegumoffice.example", "bsb": "000-102", "account_number": "10020002", "default_gl_code": "6200", "active": true, "address": "8 Placeholder Lane, Testville VIC 3998"},
+    {"vendor_id": "V03", "legal_name": "Harbourline IT Services Pty Ltd", "abn_body": "670415283", "email_domain": "harbourline-it.example", "bsb": "000-103", "account_number": "10030003", "default_gl_code": "6300", "active": true, "address": "Level 2, 100 Mock Parade, Exampledale QLD 4998"},
+    {"vendor_id": "V04", "legal_name": "Wattle Creek Catering Pty Ltd", "abn_body": "945027318", "email_domain": "wattlecreek.example", "bsb": "000-104", "account_number": "10040004", "default_gl_code": "6400", "active": true, "address": "27 Fakeley Close, Sampleton NSW 2998"},
+    {"vendor_id": "V05", "legal_name": "Ironbark Facilities Pty Ltd", "abn_body": "308659124", "email_domain": "ironbarkfm.example", "bsb": "000-105", "account_number": "10050005", "default_gl_code": "6500", "active": true, "address": "5 Dummy Way, Testville VIC 3998"}
+  ],
+  "external_suppliers": [
+    {"supplier_id": "X01", "legal_name": "Coral Coast Consulting Pty Ltd", "abn_body": "257381946", "email_domain": "coralcoastconsulting.example", "contact_local": "billing", "bsb": "000-901", "account_number": "90010001", "address": "Suite 9, 61 Imaginary Esplanade, Exampledale QLD 4998"}
+  ],
+  "people": [
+    {"person_id": "P01", "name": "Sam Ito", "role": "AP clerk", "can_approve": false, "approval_limit_cents": 0},
+    {"person_id": "P02", "name": "Mia Chen", "role": "AP clerk", "can_approve": false, "approval_limit_cents": 0},
+    {"person_id": "P03", "name": "Priya Nair", "role": "Finance Manager", "can_approve": true, "approval_limit_cents": 2500000},
+    {"person_id": "P04", "name": "Daniel Okafor", "role": "CFO", "can_approve": true, "approval_limit_cents": 25000000}
+  ],
+  "purchase_orders": [
+    {"po_number": "PO-1001", "vendor_id": "V01", "amount_ex_gst_cents": 300000},
+    {"po_number": "PO-1002", "vendor_id": "V02", "amount_ex_gst_cents": 150000},
+    {"po_number": "PO-1003", "vendor_id": "V03", "amount_ex_gst_cents": 6000000},
+    {"po_number": "PO-1004", "vendor_id": "V04", "amount_ex_gst_cents": 300000},
+    {"po_number": "PO-1005", "vendor_id": "V05", "amount_ex_gst_cents": 250000},
+    {"po_number": "PO-1006", "vendor_id": "V05", "amount_ex_gst_cents": 100000},
+    {"po_number": "PO-1007", "vendor_id": "V05", "amount_ex_gst_cents": 800000},
+    {"po_number": "PO-1008", "vendor_id": "V01", "amount_ex_gst_cents": 300000}
+  ],
+  "expected_totals": {
+    "status_counts": {
+      "AUTO_POSTED": 4,
+      "APPROVED_POSTED": 1,
+      "REJECTED_BY_APPROVER": 1,
+      "REJECTED_DUPLICATE": 2,
+      "REJECTED_UNREADABLE": 2,
+      "PENDING_APPROVAL": 10
+    },
+    "ledger_rows": 15,
+    "expense_cents": 1831335,
+    "gst_cents": 183134,
+    "ap_cents": 2014469
+  },
+  "cases": [
+    {
+      "id": "TC01", "run_order": 1, "title": "Normal",
+      "supplier": "V02", "po_number": "PO-1002", "invoice_number": "BOS-2026-0117", "invoice_date": "2026-12-01", "terms_days": 30,
+      "lines": [
+        {"description": "A4 copy paper, 500 sheets (carton)", "quantity": "40", "unit_price": "12.50"},
+        {"description": "Laser toner cartridge, black", "quantity": "5", "unit_price": "140.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "1200.00", "gst": "120.00", "total": "1320.00"},
+      "expected": {"flags": [], "status_after_intake": "AUTO_POSTED", "decision_result": "", "final_status": "AUTO_POSTED"}
+    },
+    {
+      "id": "TC02", "run_order": 2, "title": "Normal",
+      "supplier": "V01", "po_number": "PO-1001", "invoice_number": "SCF-482", "invoice_date": "2026-12-04", "terms_days": 30,
+      "lines": [
+        {"description": "Pallet freight, Sydney to Melbourne", "quantity": "7", "unit_price": "250.00"},
+        {"description": "Tail-lift and handling surcharge", "quantity": "1", "unit_price": "700.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "2450.00", "gst": "245.00", "total": "2695.00"},
+      "expected": {"flags": [], "status_after_intake": "AUTO_POSTED", "decision_result": "", "final_status": "AUTO_POSTED"}
+    },
+    {
+      "id": "TC03", "run_order": 3, "title": "Normal, GST rounding (86.335 rounds to 86.34)",
+      "supplier": "V04", "po_number": "PO-1004", "invoice_number": "WC-0927", "invoice_date": "2026-12-02", "terms_days": 30,
+      "lines": [
+        {"description": "Corporate lunch platter (per head)", "quantity": "35", "unit_price": "17.51"},
+        {"description": "Beverage service and staff", "quantity": "1", "unit_price": "250.50"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "863.35", "gst": "86.34", "total": "949.69"},
+      "expected": {"flags": [], "status_after_intake": "AUTO_POSTED", "decision_result": "", "final_status": "AUTO_POSTED"}
+    },
+    {
+      "id": "TC04", "run_order": 4, "title": "Over approval limit, approved by Priya",
+      "supplier": "V03", "po_number": "PO-1003", "invoice_number": "HIT-5498", "invoice_date": "2026-12-03", "terms_days": 30,
+      "lines": [
+        {"description": "Managed IT service, monthly retainer", "quantity": "1", "unit_price": "6500.00"},
+        {"description": "Network upgrade labour (hours)", "quantity": "33", "unit_price": "100.00"}
+      ],
+      "submitter_id": "P01",
+      "approval": {"action": "Approve", "by": "P03", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "9800.00", "gst": "980.00", "total": "10780.00"},
+      "expected": {"flags": ["OVER_APPROVAL_LIMIT"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "ACCEPTED", "final_status": "APPROVED_POSTED"}
+    },
+    {
+      "id": "TC05", "run_order": 5, "title": "Above approver authority",
+      "supplier": "V03", "po_number": "PO-1003", "invoice_number": "HIT-5503", "invoice_date": "2026-12-05", "terms_days": 30,
+      "lines": [
+        {"description": "Server migration project, milestone 2", "quantity": "1", "unit_price": "18000.00"},
+        {"description": "Migration engineering (hours)", "quantity": "40", "unit_price": "250.00"}
+      ],
+      "submitter_id": "P01",
+      "approval": {"action": "Approve", "by": "P03", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "28000.00", "gst": "2800.00", "total": "30800.00"},
+      "expected": {"flags": ["OVER_APPROVAL_LIMIT"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "ABOVE_AUTHORITY", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC06", "run_order": 6, "title": "Self-approval (submitter is Priya)",
+      "supplier": "V03", "po_number": "PO-1003", "invoice_number": "HIT-5510", "invoice_date": "2026-12-06", "terms_days": 30,
+      "lines": [
+        {"description": "Security audit (hours)", "quantity": "60", "unit_price": "100.00"}
+      ],
+      "submitter_id": "P03",
+      "approval": {"action": "Approve", "by": "P03", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "6000.00", "gst": "600.00", "total": "6600.00"},
+      "expected": {"flags": ["OVER_APPROVAL_LIMIT"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "SELF_APPROVAL", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC07", "run_order": 7, "title": "Exact duplicate of TC01 (submitted by Mia)",
+      "same_as": "TC01",
+      "submitter_id": "P02",
+      "expected": {"flags": ["DUPLICATE"], "status_after_intake": "REJECTED_DUPLICATE", "decision_result": "", "final_status": "REJECTED_DUPLICATE"}
+    },
+    {
+      "id": "TC08", "run_order": 8, "title": "Duplicate of TC02, number formatted 'SCF 0482'",
+      "same_as": "TC02",
+      "invoice_number": "SCF 0482",
+      "submitter_id": "P01",
+      "expected": {"flags": ["DUPLICATE"], "status_after_intake": "REJECTED_DUPLICATE", "decision_result": "", "final_status": "REJECTED_DUPLICATE"}
+    },
+    {
+      "id": "TC09", "run_order": 9, "title": "Bank details changed, approver skips call-back",
+      "supplier": "V05", "po_number": "PO-1005", "invoice_number": "IFM-3310", "invoice_date": "2026-11-12", "terms_days": 30,
+      "lines": [
+        {"description": "Facilities inspection and cleaning (visits)", "quantity": "4", "unit_price": "500.00"}
+      ],
+      "overrides": {"bank_bsb": "000-777", "bank_account": "77001234"},
+      "submitter_id": "P01",
+      "approval": {"action": "Approve", "by": "P03", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "2000.00", "gst": "200.00", "total": "2200.00"},
+      "expected": {"flags": ["BANK_CHANGED"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "CALLBACK_REQUIRED", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC10", "run_order": 10, "title": "Bank details changed, call-back says vendor never changed them",
+      "supplier": "V01", "po_number": "PO-1008", "invoice_number": "SCF-471", "invoice_date": "2026-11-05", "terms_days": 30,
+      "lines": [
+        {"description": "Pallet freight, Brisbane to Sydney", "quantity": "10", "unit_price": "250.00"}
+      ],
+      "overrides": {"bank_bsb": "000-777", "bank_account": "77001234"},
+      "submitter_id": "P01",
+      "approval": {"action": "Reject", "by": "P04", "callback_verified": false, "call_reference": "CB-2026-014"},
+      "amounts_check": {"subtotal": "2500.00", "gst": "250.00", "total": "2750.00"},
+      "expected": {"flags": ["BANK_CHANGED"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "ACCEPTED", "final_status": "REJECTED_BY_APPROVER"}
+    },
+    {
+      "id": "TC11", "run_order": 11, "title": "Look-alike sender domain (bluegum0ffice)",
+      "supplier": "V02", "po_number": "PO-1002", "invoice_number": "BOS-2026-0121", "invoice_date": "2026-12-05", "terms_days": 30,
+      "lines": [
+        {"description": "Whiteboard markers, box of 12", "quantity": "10", "unit_price": "25.00"}
+      ],
+      "sender_email": "accounts@bluegum0ffice.example",
+      "overrides": {"contact_email": "accounts@bluegum0ffice.example"},
+      "submitter_id": "P01",
+      "approval": {"action": "Approve", "by": "P02", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "250.00", "gst": "25.00", "total": "275.00"},
+      "expected": {"flags": ["LOOKALIKE_DOMAIN"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "NOT_AN_APPROVER", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC12", "run_order": 12, "title": "PO over tolerance",
+      "supplier": "V05", "po_number": "PO-1006", "invoice_number": "IFM-3322", "invoice_date": "2026-11-20", "terms_days": 30,
+      "lines": [
+        {"description": "Emergency repair callout", "quantity": "3", "unit_price": "500.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "1500.00", "gst": "150.00", "total": "1650.00"},
+      "expected": {"flags": ["PO_OVER_TOLERANCE"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC13", "run_order": 13, "title": "Wrong GST",
+      "supplier": "V04", "po_number": "PO-1004", "invoice_number": "WC-0931", "invoice_date": "2026-12-09", "terms_days": 30,
+      "lines": [
+        {"description": "Staff function catering (per head)", "quantity": "40", "unit_price": "25.00"}
+      ],
+      "overrides": {"gst": "110.00"},
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "1000.00", "gst": "110.00", "total": "1110.00"},
+      "expected": {"flags": ["GST_MISMATCH"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC14", "run_order": 14, "title": "Wrong total",
+      "supplier": "V04", "po_number": "PO-1004", "invoice_number": "WC-0934", "invoice_date": "2026-12-11", "terms_days": 30,
+      "lines": [
+        {"description": "Board lunch (per head)", "quantity": "16", "unit_price": "50.00"}
+      ],
+      "overrides": {"total": "890.00"},
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "800.00", "gst": "80.00", "total": "890.00"},
+      "expected": {"flags": ["TOTAL_MISMATCH"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC15", "run_order": 15, "title": "Unreadable: scanned image, no text layer",
+      "supplier": "V03", "po_number": "PO-1003", "invoice_number": "HIT-5521", "invoice_date": "2026-12-08", "terms_days": 30,
+      "lines": [
+        {"description": "Helpdesk support (hours)", "quantity": "20", "unit_price": "100.00"}
+      ],
+      "render": "image",
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "2000.00", "gst": "200.00", "total": "2200.00"},
+      "expected": {"flags": ["UNREADABLE"], "status_after_intake": "REJECTED_UNREADABLE", "decision_result": "", "final_status": "REJECTED_UNREADABLE"}
+    },
+    {
+      "id": "TC16", "run_order": 16, "title": "Unreadable: corrupt file (truncated PDF)",
+      "render": "corrupt", "corrupt_source": "TC01", "corrupt_bytes": 400,
+      "sender_email": "accounts@bluegumoffice.example",
+      "submitter_id": "P01",
+      "expected": {"flags": ["UNREADABLE"], "status_after_intake": "REJECTED_UNREADABLE", "decision_result": "", "final_status": "REJECTED_UNREADABLE"}
+    },
+    {
+      "id": "TC17", "run_order": 17, "title": "Unknown vendor, no PO",
+      "supplier": "X01", "po_number": null, "invoice_number": "CCC-0045", "invoice_date": "2026-12-07", "terms_days": 14,
+      "lines": [
+        {"description": "Strategy workshop facilitation (days)", "quantity": "2", "unit_price": "1500.00"}
+      ],
+      "submitter_id": "P01",
+      "approval": {"action": "Approve", "by": "P04", "callback_verified": false, "call_reference": ""},
+      "amounts_check": {"subtotal": "3000.00", "gst": "300.00", "total": "3300.00"},
+      "expected": {"flags": ["UNKNOWN_VENDOR", "NO_PO"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "NOT_APPROVABLE", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC18", "run_order": 18, "title": "ABN typo (checksum fails), claims to be Bluegum",
+      "supplier": "V02", "po_number": "PO-1002", "invoice_number": "BOS-2026-0123", "invoice_date": "2026-12-08", "terms_days": 30,
+      "lines": [
+        {"description": "Archive boxes, pack of 10", "quantity": "20", "unit_price": "25.00"}
+      ],
+      "overrides": {"abn_typo": true},
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "500.00", "gst": "50.00", "total": "550.00"},
+      "expected": {"flags": ["ABN_INVALID"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC19", "run_order": 19, "title": "Split invoice, part 1",
+      "supplier": "V05", "po_number": "PO-1007", "invoice_number": "IFM-3340", "invoice_date": "2026-12-08", "terms_days": 30,
+      "lines": [
+        {"description": "Annual HVAC maintenance, part 1", "quantity": "1", "unit_price": "4000.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "4000.00", "gst": "400.00", "total": "4400.00"},
+      "expected": {"flags": [], "status_after_intake": "AUTO_POSTED", "decision_result": "", "final_status": "AUTO_POSTED"}
+    },
+    {
+      "id": "TC20", "run_order": 20, "title": "Split invoice, part 2 (with TC19: 8,360.00 > 5,000.00)",
+      "supplier": "V05", "po_number": "PO-1007", "invoice_number": "IFM-3341", "invoice_date": "2026-12-10", "terms_days": 30,
+      "lines": [
+        {"description": "Annual HVAC maintenance, part 2", "quantity": "1", "unit_price": "3600.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "3600.00", "gst": "360.00", "total": "3960.00"},
+      "expected": {"flags": ["SPLIT_SUSPECTED"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    }
+  ]
+}

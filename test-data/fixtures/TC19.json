@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Ironbark Facilities Pty Ltd",
+  "vendor_abn": "39 308 659 124",
+  "invoice_number": "IFM-3340",
+  "invoice_date": "2026-12-08",
+  "due_date": "2027-01-07",
+  "po_number": "PO-1007",
+  "currency": "AUD",
+  "contact_email": "accounts@ironbarkfm.example",
+  "bank_bsb": "000-105",
+  "bank_account": "10050005",
+  "lines": [
+    {
+      "description": "Annual HVAC maintenance, part 1",
+      "quantity": 1,
+      "unit_price": 4000,
+      "line_total": 4000
+    }
+  ],
+  "subtotal": 4000,
+  "gst": 400,
+  "total": 4400
+}

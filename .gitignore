@@ -5,3 +5,8 @@
 *.key
 credentials*.json
 backups/
+
+# test-data generator
+.venv/
+__pycache__/
+test-data/inbox/

@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Ironbark Facilities Pty Ltd",
+  "vendor_abn": "39 308 659 124",
+  "invoice_number": "IFM-3310",
+  "invoice_date": "2026-11-12",
+  "due_date": "2026-12-12",
+  "po_number": "PO-1005",
+  "currency": "AUD",
+  "contact_email": "accounts@ironbarkfm.example",
+  "bank_bsb": "000-777",
+  "bank_account": "77001234",
+  "lines": [
+    {
+      "description": "Facilities inspection and cleaning (visits)",
+      "quantity": 4,
+      "unit_price": 500,
+      "line_total": 2000
+    }
+  ],
+  "subtotal": 2000,
+  "gst": 200,
+  "total": 2200
+}

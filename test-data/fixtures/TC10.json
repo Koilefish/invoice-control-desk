@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Southern Cross Freight Pty Ltd",
+  "vendor_abn": "27 836 142 907",
+  "invoice_number": "SCF-471",
+  "invoice_date": "2026-11-05",
+  "due_date": "2026-12-05",
+  "po_number": "PO-1008",
+  "currency": "AUD",
+  "contact_email": "accounts@southerncrossfreight.example",
+  "bank_bsb": "000-777",
+  "bank_account": "77001234",
+  "lines": [
+    {
+      "description": "Pallet freight, Brisbane to Sydney",
+      "quantity": 10,
+      "unit_price": 250,
+      "line_total": 2500
+    }
+  ],
+  "subtotal": 2500,
+  "gst": 250,
+  "total": 2750
+}

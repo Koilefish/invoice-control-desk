@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Wattle Creek Catering Pty Ltd",
+  "vendor_abn": "46 945 027 318",
+  "invoice_number": "WC-0931",
+  "invoice_date": "2026-12-09",
+  "due_date": "2027-01-08",
+  "po_number": "PO-1004",
+  "currency": "AUD",
+  "contact_email": "accounts@wattlecreek.example",
+  "bank_bsb": "000-104",
+  "bank_account": "10040004",
+  "lines": [
+    {
+      "description": "Staff function catering (per head)",
+      "quantity": 40,
+      "unit_price": 25,
+      "line_total": 1000
+    }
+  ],
+  "subtotal": 1000,
+  "gst": 110,
+  "total": 1110
+}

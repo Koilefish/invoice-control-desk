@@ -13,6 +13,7 @@ services:
       - N8N_RUNNERS_AUTH_TOKEN=${RUNNERS_TOKEN}
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./test-data:/home/node/.n8n-files/icd
 
   runners:
     image: n8nio/runners:${N8N_VERSION}

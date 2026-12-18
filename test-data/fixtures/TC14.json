@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Wattle Creek Catering Pty Ltd",
+  "vendor_abn": "46 945 027 318",
+  "invoice_number": "WC-0934",
+  "invoice_date": "2026-12-11",
+  "due_date": "2027-01-10",
+  "po_number": "PO-1004",
+  "currency": "AUD",
+  "contact_email": "accounts@wattlecreek.example",
+  "bank_bsb": "000-104",
+  "bank_account": "10040004",
+  "lines": [
+    {
+      "description": "Board lunch (per head)",
+      "quantity": 16,
+      "unit_price": 50,
+      "line_total": 800
+    }
+  ],
+  "subtotal": 800,
+  "gst": 80,
+  "total": 890
+}

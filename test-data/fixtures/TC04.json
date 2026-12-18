@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Harbourline IT Services Pty Ltd",
+  "vendor_abn": "67 670 415 283",
+  "invoice_number": "HIT-5498",
+  "invoice_date": "2026-12-03",
+  "due_date": "2027-01-02",
+  "po_number": "PO-1003",
+  "currency": "AUD",
+  "contact_email": "accounts@harbourline-it.example",
+  "bank_bsb": "000-103",
+  "bank_account": "10030003",
+  "lines": [
+    {
+      "description": "Managed IT service, monthly retainer",
+      "quantity": 1,
+      "unit_price": 6500,
+      "line_total": 6500
+    },
+    {
+      "description": "Network upgrade labour (hours)",
+      "quantity": 33,
+      "unit_price": 100,
+      "line_total": 3300
+    }
+  ],
+  "subtotal": 9800,
+  "gst": 980,
+  "total": 10780
+}

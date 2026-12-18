@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Harbourline IT Services Pty Ltd",
+  "vendor_abn": "67 670 415 283",
+  "invoice_number": "HIT-5510",
+  "invoice_date": "2026-12-06",
+  "due_date": "2027-01-05",
+  "po_number": "PO-1003",
+  "currency": "AUD",
+  "contact_email": "accounts@harbourline-it.example",
+  "bank_bsb": "000-103",
+  "bank_account": "10030003",
+  "lines": [
+    {
+      "description": "Security audit (hours)",
+      "quantity": 60,
+      "unit_price": 100,
+      "line_total": 6000
+    }
+  ],
+  "subtotal": 6000,
+  "gst": 600,
+  "total": 6600
+}
