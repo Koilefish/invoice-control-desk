@@ -1,0 +1,2 @@
+event_id,ts,invoice_id,execution_id,workflow,event,actor,detail_json
+SAMPLE,x,x,x,x,x,x,x

@@ -1,0 +1,2 @@
+invoice_id,test_case_id,source,file_name,submitter_id,sender_email,received_at,extractor,vendor_id,vendor_name,vendor_abn,invoice_number,invoice_number_norm,invoice_date,due_date,po_number,subtotal_cents,gst_cents,total_cents,lines_json,bank_bsb,bank_account,contact_email,flags,flags_json,status,approval_url,decided_by,decided_at,decision,decision_refusal,call_reference,comment
+SAMPLE,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,0,0,0,x,x,x,x,x,x,x,x,x,x,x,x,x,x

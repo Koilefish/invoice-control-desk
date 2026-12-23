@@ -1,0 +1,941 @@
+{
+  "name": "ICD-2 Process Invoice",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "invoice_id"
+            },
+            {
+              "name": "file_path"
+            },
+            {
+              "name": "submitter_id"
+            },
+            {
+              "name": "sender_email"
+            },
+            {
+              "name": "source"
+            },
+            {
+              "name": "test_case_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -192,
+        -112
+      ],
+      "id": "dbee9183-34f4-46ad-ae1b-c2014904b69b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $json.file_path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        -112
+      ],
+      "id": "4e12315e-c11c-42c5-b823-d70aa35a2e64",
+      "name": "Read PDF"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "62290ee6-09fa-4d50-ae16-ccf85708ea32",
+      "name": "Extract PDF text"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/home/node/.n8n-files/icd/fixtures/{{ $('When Executed by Another Workflow').first().json.test_case_id }}.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        -112
+      ],
+      "id": "60b39570-904f-498b-ac5f-b42486ed2bbe",
+      "name": "Read fixture"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "destinationKey": "invoice_raw",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -112
+      ],
+      "id": "88a22a97-b071-4476-b6d7-5903be3f0664",
+      "name": "Fixture to JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate extraction (rules E1, E2) and normalise values. One invoice per run.\nconst trigger = $('When Executed by Another Workflow').first().json;\nconst text = $('Extract PDF text').first().json.text || '';\nconst raw = $input.first().json.invoice_raw || {};\n\nconst digits = (s) => String(s ?? '').replace(/\\D/g, '');\nconst present = (v) => v !== null && v !== undefined && String(v).trim() !== '';\nconst isNum = (v) => present(v) && Number.isFinite(Number(v));\nconst toCents = (x) => (isNum(x) ? Math.round(Number(x) * 100) : null);\nconst fmtMoney = (x) => Number(x).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\nconst normNumber = (s) =>\n  String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')\n    .replace(/\\d+/g, (m) => m.replace(/^0+/, '') || '0');\n\nconst errors = [];\n\n// E1: required fields\nfor (const f of ['vendor_abn', 'invoice_number', 'invoice_date']) {\n  if (!present(raw[f])) errors.push(`E1 missing ${f}`);\n}\nfor (const f of ['subtotal', 'gst', 'total']) {\n  if (!isNum(raw[f])) errors.push(`E1 missing or non-numeric ${f}`);\n}\nif (!Array.isArray(raw.lines) || raw.lines.length === 0) errors.push('E1 no lines');\n\n// E2: grounding, values must appear in the PDF text (spaces removed)\nif (errors.length === 0) {\n  const flat = text.replace(/\\s+/g, '');\n  if (!flat.includes(String(raw.invoice_number).replace(/\\s+/g, ''))) errors.push('E2 invoice number not in PDF text');\n  if (!flat.includes(digits(raw.vendor_abn))) errors.push('E2 ABN not in PDF text');\n  if (!flat.includes(fmtMoney(raw.total))) errors.push('E2 total not in PDF text');\n}\n\nconst lines = (Array.isArray(raw.lines) ? raw.lines : []).map((l) => ({\n  description: String(l.description ?? ''),\n  quantity: Number(l.quantity),\n  unit_price_cents: toCents(l.unit_price),\n  line_total_cents: toCents(l.line_total),\n}));\n\nreturn [{\n  json: {\n    invoice_id: trigger.invoice_id,\n    test_case_id: trigger.test_case_id ?? null,\n    source: trigger.source,\n    file_name: String(trigger.file_path).split('/').pop(),\n    submitter_id: trigger.submitter_id,\n    sender_email: String(trigger.sender_email ?? '').toLowerCase(),\n    extraction_ok: errors.length === 0,\n    extraction_errors: errors,\n    vendor_name: raw.vendor_name ?? null,\n    vendor_abn: digits(raw.vendor_abn),\n    invoice_number: raw.invoice_number ?? null,\n    invoice_number_norm: normNumber(raw.invoice_number),\n    invoice_date: raw.invoice_date ?? null,\n    due_date: raw.due_date ?? null,\n    po_number: present(raw.po_number) ? String(raw.po_number).trim() : null,\n    currency: raw.currency ?? null,\n    contact_email: String(raw.contact_email ?? '').toLowerCase(),\n    bank_bsb: digits(raw.bank_bsb),\n    bank_account: digits(raw.bank_account),\n    lines,\n    subtotal_cents: toCents(raw.subtotal),\n    gst_cents: toCents(raw.gst),\n    total_cents: toCents(raw.total),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        -112
+      ],
+      "id": "864de961-a002-4314-b54b-a8f443e9f812",
+      "name": "Validate extraction"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "2kGPWjXor64K8rPC",
+          "mode": "list",
+          "cachedResultName": "vendors",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/2kGPWjXor64K8rPC"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "abn",
+              "keyValue": "={{ $json.vendor_abn }}"
+            },
+            {
+              "keyName": "active",
+              "condition": "isTrue"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        -368
+      ],
+      "id": "7fad7446-4e18-49c4-bfa4-be823d1777e6",
+      "name": "Get vendor",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "vendor_id",
+              "keyValue": "={{ $('Get vendor').first().json.vendor_id ?? '' }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1776,
+        -368
+      ],
+      "id": "0024b582-8296-4e93-9be0-5089894b1b84",
+      "name": "Get prior invoices",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96c687c9-5b2c-4aeb-9104-f5bc1773b508",
+              "name": "approval_limit_cents",
+              "value": 500000,
+              "type": "number"
+            },
+            {
+              "id": "6a3885bc-2edc-44bd-8fdc-6d3ae3820d43",
+              "name": "po_tolerance_pct",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "fcc4945f-f289-4cef-bad2-4ab02b4c59eb",
+              "name": "split_window_days",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "55638680-6da8-4dc1-ad99-19d62345e0b3",
+              "name": "gst_rate_pct",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "55b193ca-cb2b-433d-9170-263b579b6043",
+              "name": "min_text_chars",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "9cb95f3c-e5d7-4d95-9e3c-1c81b36fca76",
+              "name": "lookalike_max_distance",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "231e5d78-0fba-4f04-be8c-3f35b818902d",
+              "name": "extractor",
+              "value": "fixture",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -112
+      ],
+      "id": "6ca0fce7-ce78-449d-9a4f-f08b1272c5ea",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Run controls. Reads the invoice and the reference data, builds flags[], decides the route.\n// Rules are added one slice at a time, in the order of DESIGN.md section 4.\nconst inv = $('Validate extraction').first().json;\nconst cfg = $('Config').first().json;\nconst vendorRow = $('Get vendor').first().json;\nconst poRow = $('Get PO').first().json;\n// An empty item from Always Output Data is not a real invoice, so keep only rows with an invoice_id.\nconst prior = $('Get prior invoices').all().map((i) => i.json).filter((r) => r.invoice_id);\n\nconst vendor = vendorRow.vendor_id ? vendorRow : null;\nconst po = poRow.po_number ? poRow : null;\n\nconst flags = [];\nconst addFlag = (code, severity, approvable, detail) =>\n  flags.push({ code, severity, approvable, detail });\n\nif (!inv.extraction_ok) {\n  addFlag('EXTRACTION_FAILED', 'BLOCK', false, inv.extraction_errors.join('; '));\n} else {\n  // ---- RULES GO HERE (one block per slice) ----\n}\n\n// ---- ROUTE ----\nlet status;\nif (flags.some((f) => f.code === 'EXTRACTION_FAILED')) status = 'EXTRACTION_FAILED';\nelse if (flags.some((f) => f.code === 'DUPLICATE')) status = 'REJECTED_DUPLICATE';\nelse if (flags.length === 0 && inv.total_cents <= cfg.approval_limit_cents) status = 'AUTO_POSTED';\nelse status = 'PENDING_APPROVAL';\n\nconst approvalUrl = status === 'PENDING_APPROVAL'\n  ? `http://127.0.0.1:5678/form/icd-approve?invoice_id=${inv.invoice_id}`\n  : '';\n\n// One object whose keys match the columns of the `invoices` table.\nreturn [{\n  json: {\n    invoice_id: inv.invoice_id,\n    test_case_id: inv.test_case_id ?? '',\n    source: inv.source,\n    file_name: inv.file_name,\n    submitter_id: inv.submitter_id,\n    sender_email: inv.sender_email,\n    received_at: new Date().toISOString(),\n    extractor: cfg.extractor,\n    vendor_id: vendor ? vendor.vendor_id : '',\n    vendor_name: inv.vendor_name ?? '',\n    vendor_abn: inv.vendor_abn,\n    invoice_number: inv.invoice_number ?? '',\n    invoice_number_norm: inv.invoice_number_norm,\n    invoice_date: inv.invoice_date ?? '',\n    due_date: inv.due_date ?? '',\n    po_number: inv.po_number ?? '',\n    subtotal_cents: inv.subtotal_cents,\n    gst_cents: inv.gst_cents,\n    total_cents: inv.total_cents,\n    lines_json: JSON.stringify(inv.lines),\n    bank_bsb: inv.bank_bsb,\n    bank_account: inv.bank_account,\n    contact_email: inv.contact_email,\n    flags: flags.map((f) => f.code).join(';'),\n    flags_json: JSON.stringify(flags),\n    status,\n    approval_url: approvalUrl,\n    decided_by: '',\n    decided_at: '',\n    decision: '',\n    decision_refusal: '',\n    call_reference: '',\n    comment: '',\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        -368
+      ],
+      "id": "d1ea72e9-e3f1-4c79-8505-2ff202c7ab81",
+      "name": "Run controls"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UDZyFBtJorTtNsqS",
+          "mode": "list",
+          "cachedResultName": "purchase orders",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "po_number",
+              "keyValue": "={{ $('Validate extraction').first().json.po_number ?? '' }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        -368
+      ],
+      "id": "6333de74-cd9a-417c-85ec-d5c4ba714a52",
+      "name": "Get PO",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "keyValue": "={{ $json.invoice_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "test_case_id",
+              "displayName": "test_case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submitter_id",
+              "displayName": "submitter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "extractor",
+              "displayName": "extractor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_abn",
+              "displayName": "vendor_abn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number_norm",
+              "displayName": "invoice_number_norm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal_cents",
+              "displayName": "subtotal_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "gst_cents",
+              "displayName": "gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_cents",
+              "displayName": "total_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lines_json",
+              "displayName": "lines_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bank_bsb",
+              "displayName": "bank_bsb",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bank_account",
+              "displayName": "bank_account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "flags",
+              "displayName": "flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "flags_json",
+              "displayName": "flags_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_url",
+              "displayName": "approval_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision_refusal",
+              "displayName": "decision_refusal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "call_reference",
+              "displayName": "call_reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        -368
+      ],
+      "id": "cc18ec1c-9bf7-4b00-a13a-d73d7aca1d83",
+      "name": "Save invoice"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One audit row per event of this run. The table is insert-only.\nconst row = $('Run controls').first().json;\nconst inv = $('Validate extraction').first().json;\nconst trigger = $('When Executed by Another Workflow').first().json;\nconst execId = String($execution.id ?? 'manual');\n\nconst events = [\n  ['RECEIVED', { source: trigger.source, file_name: row.file_name, submitter_id: row.submitter_id, sender_email: row.sender_email }],\n  ['EXTRACTED', { extractor: row.extractor, extraction_ok: inv.extraction_ok, extraction_errors: inv.extraction_errors, invoice_number: row.invoice_number, total_cents: row.total_cents }],\n  ['CHECKED', { flags: row.flags ? row.flags.split(';') : [] }],\n  ['ROUTED', { status: row.status }],\n];\n\nreturn events.map(([event, detail], i) => ({\n  json: {\n    event_id: `${execId}-${row.invoice_id}-${i + 1}`,\n    ts: new Date().toISOString(),\n    invoice_id: row.invoice_id,\n    execution_id: execId,\n    workflow: 'ICD-2',\n    event,\n    actor: 'system',\n    detail_json: JSON.stringify(detail),\n  },\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        -368
+      ],
+      "id": "1530f95c-fc99-4d1c-8187-5a53141d6699",
+      "name": "Build audit events"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "m6ysrlX8V8vRDaFK",
+          "mode": "list",
+          "cachedResultName": "audit log",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/m6ysrlX8V8vRDaFK"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ts",
+              "displayName": "ts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "detail_json",
+              "displayName": "detail_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2672,
+        -368
+      ],
+      "id": "41009364-b2ed-4e98-bef4-9a630eb849e9",
+      "name": "Save audit events"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "invoice_id": "ICD-TC01",
+          "file_path": "/home/node/.n8n-files/icd/pdfs/TC01.pdf",
+          "submitter_id": "P01",
+          "sender_email": "accounts@bluegumoffice.example",
+          "source": "test",
+          "test_case_id": "TC01"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF text": {
+      "main": [
+        [
+          {
+            "node": "Read fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read fixture": {
+      "main": [
+        [
+          {
+            "node": "Fixture to JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fixture to JSON": {
+      "main": [
+        [
+          {
+            "node": "Validate extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate extraction": {
+      "main": [
+        [
+          {
+            "node": "Get vendor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get vendor": {
+      "main": [
+        [
+          {
+            "node": "Get PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get prior invoices": {
+      "main": [
+        [
+          {
+            "node": "Run controls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PO": {
+      "main": [
+        [
+          {
+            "node": "Get prior invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run controls": {
+      "main": [
+        [
+          {
+            "node": "Save invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save invoice": {
+      "main": [
+        [
+          {
+            "node": "Build audit events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build audit events": {
+      "main": [
+        [
+          {
+            "node": "Save audit events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c5ecb042-bc62-49ec-a228-87299754a01d",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "BZzBJwZykhVn7HoY",
+  "tags": []
+}

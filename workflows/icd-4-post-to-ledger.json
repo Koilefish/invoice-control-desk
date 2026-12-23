@@ -1,0 +1,504 @@
+{
+  "name": "ICD-4 Post to Ledger",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "invoice_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        -96
+      ],
+      "id": "9f608f60-cbdd-41ca-95ad-cb2384e133af",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "keyValue": "={{ $json.invoice_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        -96
+      ],
+      "id": "f8eae09b-5eff-4cf8-b1ac-ded56bcd1604",
+      "name": "Get invoice",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "2kGPWjXor64K8rPC",
+          "mode": "list",
+          "cachedResultName": "vendors",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/2kGPWjXor64K8rPC"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "vendor_id",
+              "keyValue": "={{ $json.vendor_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        -96
+      ],
+      "id": "2d0259a8-0adc-448f-878b-3e0f0eb17a1b",
+      "name": "Get vendor",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6jAX1OKjOf7i5m1B",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "keyValue": "={{ $('Get invoice').first().json.invoice_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        368,
+        -96
+      ],
+      "id": "c6475df8-277a-4535-bcce-fed49f39141c",
+      "name": "Get ledger rows",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Journal for one invoice: Dr expense, Dr GST paid, Cr accounts payable. Throws if not balanced.\nconst inv = $('Get invoice').first().json;\nconst vendor = $('Get vendor').first().json;\nconst existing = $('Get ledger rows').all().map((i) => i.json).filter((r) => r.entry_id);\n\nif (!inv.invoice_id) throw new Error('Invoice not found in the invoices table');\nif (!vendor.vendor_id) throw new Error(`Vendor not found for ${inv.invoice_id}`);\n\n// Posting twice must do nothing: no items out, so the nodes after this one do not run.\nif (existing.length > 0) return [];\n\nconst memo = `${inv.invoice_number} ${inv.vendor_name}`;\nconst line = (n, code, name, debit, credit) => ({\n  json: {\n    entry_id: `${inv.invoice_id}-${n}`,\n    invoice_id: inv.invoice_id,\n    line_no: n,\n    posting_date: inv.invoice_date,\n    account_code: code,\n    account_name: name,\n    debit_cents: debit,\n    credit_cents: credit,\n    vendor_id: vendor.vendor_id,\n    due_date: inv.due_date,\n    memo,\n  },\n});\n\nconst items = [\n  line(1, vendor.default_gl_code, 'Expense', inv.subtotal_cents, 0),\n  line(2, '1300', 'GST paid', inv.gst_cents, 0),\n  line(3, '2100', 'Accounts payable', 0, inv.total_cents),\n];\n\nconst debits = items.reduce((s, i) => s + i.json.debit_cents, 0);\nconst credits = items.reduce((s, i) => s + i.json.credit_cents, 0);\nif (debits !== credits) {\n  throw new Error(`Unbalanced journal for ${inv.invoice_id}: debits ${debits}, credits ${credits}`);\n}\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        -96
+      ],
+      "id": "0021cd3e-e071-4e0c-a040-d42f676cdfc2",
+      "name": "Build journal"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "6jAX1OKjOf7i5m1B",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "entry_id",
+              "displayName": "entry_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "line_no",
+              "displayName": "line_no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "posting_date",
+              "displayName": "posting_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "account_code",
+              "displayName": "account_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "account_name",
+              "displayName": "account_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "debit_cents",
+              "displayName": "debit_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "credit_cents",
+              "displayName": "credit_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "memo",
+              "displayName": "memo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "1293fc2b-a043-4e09-a771-93d5e008b852",
+      "name": "Save ledger rows"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save ledger rows outputs 3 items (one per journal line). Collapse to one,\n// so the PO update and the audit event run once per invoice.\nconst inv = $('Get invoice').first().json;\nreturn [{\n  json: {\n    invoice_id: inv.invoice_id,\n    po_number: inv.po_number ?? '',\n    subtotal_cents: inv.subtotal_cents,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -96
+      ],
+      "id": "95469072-4307-4932-b97d-1af3f2db4671",
+      "name": "Posting summary"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UDZyFBtJorTtNsqS",
+          "mode": "list",
+          "cachedResultName": "purchase orders",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "po_number",
+              "keyValue": "={{ $json.po_number }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        -96
+      ],
+      "id": "e14ebb46-6a95-4aa9-8400-271b6d4b17b4",
+      "name": "Get PO",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UDZyFBtJorTtNsqS",
+          "mode": "list",
+          "cachedResultName": "purchase orders",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "po_number",
+              "keyValue": "={{ $('Get PO').first().json.po_number }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoiced_ex_gst_cents": "={{ ($('Get PO').first().json.invoiced_ex_gst_cents ?? 0) + $('Posting summary').first().json.subtotal_cents }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount_ex_gst_cents",
+              "displayName": "amount_ex_gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoiced_ex_gst_cents",
+              "displayName": "invoiced_ex_gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "f39d16ff-e1e0-4ee3-8bd9-c12b2e087199",
+      "name": "Update PO counter"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "invoice_id": "ICD-TC01"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invoice": {
+      "main": [
+        [
+          {
+            "node": "Get vendor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get vendor": {
+      "main": [
+        [
+          {
+            "node": "Get ledger rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ledger rows": {
+      "main": [
+        [
+          {
+            "node": "Build journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build journal": {
+      "main": [
+        [
+          {
+            "node": "Save ledger rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save ledger rows": {
+      "main": [
+        [
+          {
+            "node": "Posting summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Posting summary": {
+      "main": [
+        [
+          {
+            "node": "Get PO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get PO": {
+      "main": [
+        [
+          {
+            "node": "Update PO counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d7e5ed94-a1c5-4fc9-8aa3-d06695b23eb8",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "Lk45MRFNp7Kxdvef",
+  "tags": []
+}
