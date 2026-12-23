@@ -765,6 +765,103 @@
       ],
       "id": "41009364-b2ed-4e98-bef4-9a630eb849e9",
       "name": "Save audit events"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save audit events outputs 4 items. Collapse to one result for this invoice.\nconst row = $('Run controls').first().json;\nreturn [{\n  json: {\n    invoice_id: row.invoice_id,\n    status: row.status,\n    flags: row.flags,\n    total_cents: row.total_cents,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2896,
+        -368
+      ],
+      "id": "ff2fe88c-6ce2-4a69-9130-8b74bd31f85f",
+      "name": "Result"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "AUTO_POSTED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88b6f980-5d2e-4260-b338-4360ccf6f40d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        3120,
+        -368
+      ],
+      "id": "9856bacb-48fa-41da-b053-0ce8e437b37f",
+      "name": "Route"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Lk45MRFNp7Kxdvef",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Lk45MRFNp7Kxdvef",
+          "cachedResultName": "ICD-4 Post to Ledger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $json.invoice_id }}"
+          },
+          "matchingColumns": [
+            "invoice_id"
+          ],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3296,
+        -368
+      ],
+      "id": "551f44e7-51c3-4225-ae81-325d60944535",
+      "name": "Call 'ICD-4 Post to Ledger'"
     }
   ],
   "pinData": {
@@ -924,6 +1021,39 @@
           }
         ]
       ]
+    },
+    "Save audit events": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Call 'ICD-4 Post to Ledger'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -931,7 +1061,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c5ecb042-bc62-49ec-a228-87299754a01d",
+  "versionId": "975fb253-10bc-40b5-a580-cf6fb9f6b314",
   "meta": {
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
   },
