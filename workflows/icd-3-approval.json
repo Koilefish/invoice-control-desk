@@ -1,0 +1,844 @@
+{
+  "name": "ICD-3 Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "invoice_id"
+            },
+            {
+              "name": "approver_id"
+            },
+            {
+              "name": "decision"
+            },
+            {
+              "name": "callback_verified"
+            },
+            {
+              "name": "call_reference"
+            },
+            {
+              "name": "comment"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f8f50332-312c-4897-a4bc-7c492217f785",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Both triggers (test runner now, form later) pass through here, so later nodes read one shape.\nconst j = $input.first().json;\nconst text = (v) => String(v ?? '').trim();\nreturn [{\n  json: {\n    invoice_id: text(j.invoice_id),\n    approver_id: text(j.approver_id),\n    decision: text(j.decision),\n    callback_verified: text(j.callback_verified).toLowerCase() === 'true',\n    call_reference: text(j.call_reference),\n    comment: text(j.comment),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1908a926-d4c0-4aa1-a6f0-7d7dd622f0bf",
+      "name": "Decision input"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "keyValue": "={{ $('Decision input').first().json.invoice_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "62e8794c-edd6-4621-9420-9dedbc2496dd",
+      "name": "Get invoice",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "Zh86DwBwSbmIvkt9",
+          "mode": "list",
+          "cachedResultName": "people",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/Zh86DwBwSbmIvkt9"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "person_id",
+              "keyValue": "={{ $('Decision input').first().json.approver_id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "0ebbaae2-7d10-4333-a504-6989087a0351",
+      "name": "Get approver",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decision rules A1 to A6 (DESIGN section 5). The first failure refuses the decision.\nconst req = $('Decision input').first().json;\nconst invRow = $('Get invoice').first().json;\nconst personRow = $('Get approver').first().json;\nconst inv = invRow.invoice_id ? invRow : null;\nconst person = personRow.person_id ? personRow : null;\n\nif (!['Approve', 'Reject'].includes(req.decision)) {\n  throw new Error(`Decision must be Approve or Reject, got \"${req.decision}\"`);\n}\n\nconst approving = req.decision === 'Approve';\nconst flags = inv ? JSON.parse(inv.flags_json || '[]') : [];\nconst bankChanged = flags.some((f) => f.code === 'BANK_CHANGED');\n\nlet refusal = '';\nif (!inv || inv.status !== 'PENDING_APPROVAL') refusal = 'STALE_OR_UNKNOWN';          // A1\nelse if (!person || person.can_approve !== true) refusal = 'NOT_AN_APPROVER';         // A2\nelse if (person.person_id === inv.submitter_id) refusal = 'SELF_APPROVAL';            // A3\nelse if (approving && flags.some((f) => f.approvable === false)) refusal = 'NOT_APPROVABLE'; // A4\nelse if (approving && inv.total_cents > person.approval_limit_cents) refusal = 'ABOVE_AUTHORITY'; // A5\nelse if (approving && bankChanged && !(req.callback_verified && req.call_reference)) refusal = 'CALLBACK_REQUIRED'; // A6\n\nreturn [{\n  json: {\n    ...req,\n    result: refusal || 'ACCEPTED',\n    refusal,\n    outcome: refusal ? 'REFUSED' : req.decision,\n    new_status: refusal ? 'PENDING_APPROVAL' : approving ? 'APPROVED_POSTED' : 'REJECTED_BY_APPROVER',\n    decided_at: new Date().toISOString(),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "b18d8a23-f442-4ba8-89ac-3ec12522b803",
+      "name": "Decision rules"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0c984dd3-b501-481a-be91-dcf92ad1c82a",
+              "leftValue": "={{ $json.outcome }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "4e299cd5-4c36-4ea5-b987-c4e862c4f5c9",
+      "name": "Approved?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Lk45MRFNp7Kxdvef",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Lk45MRFNp7Kxdvef",
+          "cachedResultName": "ICD-4 Post to Ledger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $json.invoice_id }}"
+          },
+          "matchingColumns": [
+            "invoice_id"
+          ],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        -96
+      ],
+      "id": "26cff9e6-0a18-458d-b81c-d96db7f7d4cb",
+      "name": "Post to ledger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One audit row per decision attempt, accepted or refused.\nconst d = $('Decision rules').first().json;\nconst execId = String($execution.id ?? 'manual');\nconst event = d.refusal ? 'DECISION_REFUSED' : d.decision === 'Approve' ? 'APPROVED' : 'REJECTED';\nreturn [{\n  json: {\n    event_id: `${execId}-${d.invoice_id}-DECISION`,\n    ts: d.decided_at,\n    invoice_id: d.invoice_id,\n    execution_id: execId,\n    workflow: 'ICD-3',\n    event,\n    actor: d.approver_id,\n    detail_json: JSON.stringify({ decision: d.decision, result: d.result, callback_verified: d.callback_verified, call_reference: d.call_reference, comment: d.comment }),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        16
+      ],
+      "id": "2e2928c3-5339-4da5-99b8-62ad44e13f84",
+      "name": "Build decision event"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "m6ysrlX8V8vRDaFK",
+          "mode": "list",
+          "cachedResultName": "audit log",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/m6ysrlX8V8vRDaFK"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ts",
+              "displayName": "ts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "detail_json",
+              "displayName": "detail_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        16
+      ],
+      "id": "a5dd4e9a-38b2-48d4-ae46-ea8be481cf36",
+      "name": "Save decision event"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "keyValue": "={{ $('Decision rules').first().json.invoice_id }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "PENDING_APPROVAL"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $('Decision rules').first().json.new_status }}",
+            "decided_by": "={{ $('Decision rules').first().json.approver_id }}",
+            "decided_at": "={{ $('Decision rules').first().json.decided_at }}",
+            "decision": "={{ $('Decision rules').first().json.decision }}",
+            "decision_refusal": "={{ $('Decision rules').first().json.refusal }}",
+            "call_reference": "={{ $('Decision rules').first().json.call_reference }}",
+            "comment": "={{ $('Decision rules').first().json.comment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "test_case_id",
+              "displayName": "test_case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "submitter_id",
+              "displayName": "submitter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "extractor",
+              "displayName": "extractor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_abn",
+              "displayName": "vendor_abn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number_norm",
+              "displayName": "invoice_number_norm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subtotal_cents",
+              "displayName": "subtotal_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "gst_cents",
+              "displayName": "gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_cents",
+              "displayName": "total_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "lines_json",
+              "displayName": "lines_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bank_bsb",
+              "displayName": "bank_bsb",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bank_account",
+              "displayName": "bank_account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "flags",
+              "displayName": "flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "flags_json",
+              "displayName": "flags_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approval_url",
+              "displayName": "approval_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decided_by",
+              "displayName": "decided_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decided_at",
+              "displayName": "decided_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "decision_refusal",
+              "displayName": "decision_refusal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "call_reference",
+              "displayName": "call_reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        16
+      ],
+      "id": "eaa8a34a-b2c9-4b7a-9b91-a54651445033",
+      "name": "Update invoice",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "invoice_id": "ICD-TC04",
+          "approver_id": "P03",
+          "decision": "Approve",
+          "callback_verified": "false",
+          "call_reference": "",
+          "comment": ""
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Decision input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision input": {
+      "main": [
+        [
+          {
+            "node": "Get invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invoice": {
+      "main": [
+        [
+          {
+            "node": "Get approver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get approver": {
+      "main": [
+        [
+          {
+            "node": "Decision rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision rules": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Post to ledger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build decision event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to ledger": {
+      "main": [
+        [
+          {
+            "node": "Build decision event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build decision event": {
+      "main": [
+        [
+          {
+            "node": "Save decision event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save decision event": {
+      "main": [
+        [
+          {
+            "node": "Update invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2bc051a6-1ab2-4095-b54e-b9a76b57668f",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "EoWIh2DvLiJYDucK",
+  "tags": []
+}
