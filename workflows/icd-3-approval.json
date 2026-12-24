@@ -37,7 +37,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Both triggers (test runner now, form later) pass through here, so later nodes read one shape.\nconst j = $input.first().json;\nconst text = (v) => String(v ?? '').trim();\nreturn [{\n  json: {\n    invoice_id: text(j.invoice_id),\n    approver_id: text(j.approver_id),\n    decision: text(j.decision),\n    callback_verified: text(j.callback_verified).toLowerCase() === 'true',\n    call_reference: text(j.call_reference),\n    comment: text(j.comment),\n  },\n}];"
+        "jsCode": "// Both triggers (test runner now, form later) pass through here, so later nodes read one shape.\nconst j = $input.first().json;\nconst text = (v) => String(v ?? '').trim();\nreturn [{\n  json: {\n    invoice_id: text(j.invoice_id),\n    approver_id: text(j.approver_id).split(' ')[0],\n    decision: text(j.decision),\n    callback_verified: Array.isArray(j.callback_verified) ? j.callback_verified.length > 0 : text(j.callback_verified).toLowerCase() === 'true',\n    call_reference: text(j.call_reference),\n    comment: text(j.comment),\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -704,7 +704,157 @@
       ],
       "id": "eaa8a34a-b2c9-4b7a-9b91-a54651445033",
       "name": "Update invoice",
-      "alwaysOutputData": false
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "065900c4-ad81-4b56-b983-c1fe186d9092",
+              "leftValue": "={{ $('Approve invoice').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2208,
+        16
+      ],
+      "id": "1801861e-21f6-46ac-adb4-af154d6f6ce9",
+      "name": "From form?"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Decision rules').first().json.refusal ? 'Refused' : 'Accepted' }}",
+        "completionMessage": "={{ $('Decision rules').first().json.invoice_id }}: {{ $('Decision rules').first().json.refusal || ($('Decision rules').first().json.decision === 'Approve' ? 'approved and posted' : 'rejected') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2432,
+        -80
+      ],
+      "id": "0f0d17a5-23b1-4921-848d-6bc905af870f",
+      "name": "Show result",
+      "webhookId": "5a3213a8-19c9-460e-8784-64b3ce249151"
+    },
+    {
+      "parameters": {
+        "formTitle": "Approve invoice",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice ID",
+              "fieldName": "invoice_id",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Approver",
+              "fieldType": "dropdown",
+              "fieldName": "approver_id",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "P01 Sam Ito"
+                  },
+                  {
+                    "option": "P02 Mia Chen"
+                  },
+                  {
+                    "option": "P03 Priya Nair"
+                  },
+                  {
+                    "option": "P04 Daniel Okafor"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "fieldName": "decision",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Bank change verified by phone, using the number in the vendor master",
+              "fieldType": "checkbox",
+              "fieldName": "callback_verified",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Verified"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Call reference",
+              "fieldName": "call_reference"
+            },
+            {
+              "fieldLabel": "Comment",
+              "fieldType": "textarea",
+              "fieldName": "comment"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "icd-approve"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        64,
+        -176
+      ],
+      "id": "76181c8f-3908-4534-8e27-7adbafac6a07",
+      "name": "Approve invoice",
+      "webhookId": "8c577500-edf0-43a7-8385-8355fdc9c695"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Decision rules').first().json;\nreturn [{ json: { invoice_id: d.invoice_id, result: d.result, refusal: d.refusal ?? '' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2432,
+        112
+      ],
+      "id": "e511b8fb-96f6-425d-8be3-54d63c010716",
+      "name": "Decision return"
     }
   ],
   "pinData": {
@@ -827,15 +977,59 @@
           }
         ]
       ]
+    },
+    "Update invoice": {
+      "main": [
+        [
+          {
+            "node": "From form?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From form?": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decision return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve invoice": {
+      "main": [
+        [
+          {
+            "node": "Decision input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
   },
-  "versionId": "2bc051a6-1ab2-4095-b54e-b9a76b57668f",
+  "versionId": "8ef5848e-0746-4153-8d37-81a62746f0f8",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
   },
   "nodeGroups": [],
