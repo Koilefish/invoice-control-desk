@@ -782,90 +782,6 @@
     },
     {
       "parameters": {
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.status }}",
-                    "rightValue": "AUTO_POSTED",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "id": "88b6f980-5d2e-4260-b338-4360ccf6f40d"
-                  }
-                ],
-                "combinator": "and"
-              }
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.5,
-      "position": [
-        3408,
-        -112
-      ],
-      "id": "9856bacb-48fa-41da-b053-0ce8e437b37f",
-      "name": "Route"
-    },
-    {
-      "parameters": {
-        "workflowId": {
-          "__rl": true,
-          "value": "Lk45MRFNp7Kxdvef",
-          "mode": "list",
-          "cachedResultUrl": "/workflow/Lk45MRFNp7Kxdvef",
-          "cachedResultName": "ICD-4 Post to Ledger"
-        },
-        "workflowInputs": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "invoice_id": "={{ $json.invoice_id }}"
-          },
-          "matchingColumns": [
-            "invoice_id"
-          ],
-          "schema": [
-            {
-              "id": "invoice_id",
-              "displayName": "invoice_id",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string",
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": true
-        },
-        "options": {
-          "waitForSubWorkflow": true
-        }
-      },
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.4,
-      "position": [
-        3584,
-        -112
-      ],
-      "id": "551f44e7-51c3-4225-ae81-325d60944535",
-      "name": "Call 'ICD-4 Post to Ledger'"
-    },
-    {
-      "parameters": {
         "jsCode": "// U1 UNREADABLE: the PDF failed to parse or has too little text. No extraction, no other rules.\nconst trigger = $('When Executed by Another Workflow').first().json;\nconst cfg = $('Config').first().json;\nconst reason = $('Readable?').isExecuted ? 'NO_TEXT_LAYER' : 'PARSE_ERROR';\nconst flags = [{ code: 'UNREADABLE', severity: 'BLOCK', approvable: false, detail: reason }];\n\nreturn [{\n  json: {\n    invoice_id: trigger.invoice_id,\n    test_case_id: trigger.test_case_id ?? '',\n    source: trigger.source,\n    file_name: String(trigger.file_path).split('/').pop(),\n    submitter_id: trigger.submitter_id,\n    sender_email: String(trigger.sender_email ?? '').toLowerCase(),\n    received_at: new Date().toISOString(),\n    extractor: cfg.extractor,\n    vendor_id: '', vendor_name: '', vendor_abn: '',\n    invoice_number: '', invoice_number_norm: '', invoice_date: '', due_date: '', po_number: '',\n    subtotal_cents: null, gst_cents: null, total_cents: null,\n    lines_json: '[]', bank_bsb: '', bank_account: '', contact_email: '',\n    flags: 'UNREADABLE', flags_json: JSON.stringify(flags),\n    status: 'REJECTED_UNREADABLE', approval_url: '',\n    decided_by: '', decided_at: '', decision: '', decision_refusal: '', call_reference: '', comment: '',\n  },\n}];"
       },
       "type": "n8n-nodes-base.code",
@@ -909,6 +825,106 @@
       ],
       "id": "d4243348-fde8-483d-910c-72e4af7ed5d7",
       "name": "Readable?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Lk45MRFNp7Kxdvef",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Lk45MRFNp7Kxdvef",
+          "cachedResultName": "ICD-4 Post to Ledger"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $json.invoice_id }}"
+          },
+          "matchingColumns": [
+            "invoice_id"
+          ],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        3600,
+        -128
+      ],
+      "id": "551f44e7-51c3-4225-ae81-325d60944535",
+      "name": "Post to ledger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Same answer to the caller on every path. Read from Result, not the input,\n// because the input differs between the two branches.\nconst r = $('Result').first().json;\nreturn [{\n  json: {\n    invoice_id: r.invoice_id,\n    status: r.status,\n    flags: r.flags ?? '',\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3760,
+        160
+      ],
+      "id": "3122e698-25d5-424d-abc4-e13a409bc63e",
+      "name": "Return"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "AUTO_POSTED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88b6f980-5d2e-4260-b338-4360ccf6f40d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        3408,
+        -112
+      ],
+      "id": "9856bacb-48fa-41da-b053-0ce8e437b37f",
+      "name": "Switch"
     }
   ],
   "pinData": {
@@ -1091,18 +1107,7 @@
       "main": [
         [
           {
-            "node": "Route",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Route": {
-      "main": [
-        [
-          {
-            "node": "Call 'ICD-4 Post to Ledger'",
+            "node": "Switch",
             "type": "main",
             "index": 0
           }
@@ -1137,6 +1142,35 @@
           }
         ]
       ]
+    },
+    "Post to ledger": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Post to ledger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1144,7 +1178,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "645b592d-7fa9-48ed-9d02-d35a44aa89f7",
+  "versionId": "1a6a9b63-4b79-4b9c-a4d8-1bebf1ffb80f",
   "meta": {
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
   },
