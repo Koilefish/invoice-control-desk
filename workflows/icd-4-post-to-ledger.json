@@ -25,10 +25,8 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "4l1NbzVbCd31wysO",
-          "mode": "list",
-          "cachedResultName": "invoices",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+          "value": "invoices",
+          "mode": "name"
         },
         "matchType": "allConditions",
         "filters": {
@@ -56,10 +54,8 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "2kGPWjXor64K8rPC",
-          "mode": "list",
-          "cachedResultName": "vendors",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/2kGPWjXor64K8rPC"
+          "value": "vendors",
+          "mode": "name"
         },
         "matchType": "allConditions",
         "filters": {
@@ -87,10 +83,8 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "6jAX1OKjOf7i5m1B",
-          "mode": "list",
-          "cachedResultName": "ledger",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+          "value": "ledger",
+          "mode": "name"
         },
         "matchType": "allConditions",
         "filters": {
@@ -130,10 +124,8 @@
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "6jAX1OKjOf7i5m1B",
-          "mode": "list",
-          "cachedResultName": "ledger",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+          "value": "ledger",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -283,10 +275,8 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "UDZyFBtJorTtNsqS",
-          "mode": "list",
-          "cachedResultName": "purchase orders",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+          "value": "purchase orders",
+          "mode": "name"
         },
         "matchType": "allConditions",
         "filters": {
@@ -314,10 +304,8 @@
         "operation": "update",
         "dataTableId": {
           "__rl": true,
-          "value": "UDZyFBtJorTtNsqS",
-          "mode": "list",
-          "cachedResultName": "purchase orders",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+          "value": "purchase orders",
+          "mode": "name"
         },
         "filters": {
           "conditions": [
@@ -406,10 +394,8 @@
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "m6ysrlX8V8vRDaFK",
-          "mode": "list",
-          "cachedResultName": "audit log",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/m6ysrlX8V8vRDaFK"
+          "value": "audit log",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",

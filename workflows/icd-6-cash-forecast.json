@@ -35,10 +35,8 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "6jAX1OKjOf7i5m1B",
-          "mode": "list",
-          "cachedResultName": "ledger",
-          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+          "value": "ledger",
+          "mode": "name"
         },
         "matchType": "allConditions",
         "filters": {
