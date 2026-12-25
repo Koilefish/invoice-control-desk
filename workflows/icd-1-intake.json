@@ -1,0 +1,270 @@
+{
+  "name": "ICD-1 Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Submit invoice",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice PDF",
+              "fieldType": "file",
+              "fieldName": "invoice_pdf",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Subimitter",
+              "fieldType": "dropdown",
+              "fieldName": "subimitter_id",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "P01 Sam Ito"
+                  },
+                  {
+                    "option": "P02 Mia Chen"
+                  },
+                  {
+                    "option": "P03 Priya Nair"
+                  },
+                  {
+                    "option": "P04 Daniel Okafor"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Sender email",
+              "fieldType": "email",
+              "fieldName": "sender_email",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "icd-submit"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -144,
+        -16
+      ],
+      "id": "c1fe5316-8dc5-4888-bb38-ba1826e8c569",
+      "name": "Submit invoice",
+      "webhookId": "9c6aab2a-1e1c-4371-b65a-9afcb7cf9fef"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $json.file_path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        -16
+      ],
+      "id": "5402b5ea-6aa8-4f6b-9f1c-eba40c24fb91",
+      "name": "Save PDF"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BZzBJwZykhVn7HoY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BZzBJwZykhVn7HoY",
+          "cachedResultName": "ICD-2 Process Invoice"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $('Make invoice ID').first().json.invoice_id }}",
+            "file_path": "={{ $('Make invoice ID').first().json.file_path }}",
+            "submitter_id": "={{ $('Make invoice ID').first().json.submitter_id }}",
+            "sender_email": "={{ $('Make invoice ID').first().json.sender_email }}",
+            "source": "={{ $('Make invoice ID').first().json.source }}",
+            "test_case_id": "={{ $('Make invoice ID').first().json.test_case_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "file_path",
+              "displayName": "file_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "submitter_id",
+              "displayName": "submitter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "test_case_id",
+              "displayName": "test_case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "6b816f0f-d49e-4665-8238-0276e393fe7f",
+      "name": "Run intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst key = Object.keys(item.binary ?? {})[0];\nif (!key) throw new Error('No file uploaded');\nconst file = item.binary[key];\n\nconst match = String(file.fileName ?? '').match(/^(TC\\d{2})\\.pdf$/i);\nif (!match) throw new Error('Only TC01.pdf to TC20.pdf can be read for now');\n\nconst invoiceId = `ICD-${$execution.id}`;\nreturn [{\n  json: {\n    invoice_id: invoiceId,\n    file_path: `/home/node/.n8n-files/icd/inbox/${invoiceId}.pdf`,\n    submitter_id: String(item.json.submitter_id).split(' ')[0],\n    sender_email: String(item.json.sender_email).trim(),\n    source: 'form',\n    test_case_id: match[1].toUpperCase(),\n  },\n  binary: { data: file },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "ef291362-cab1-49a7-ac0b-4bfa88bea8ee",
+      "name": "Make invoice ID"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $json.status }}",
+        "completionMessage": "={{ $json.invoice_id }}: {{ $json.flags || 'no flags' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        736,
+        -16
+      ],
+      "id": "345abafa-17f8-482d-b6f8-8c6f97c993ba",
+      "name": "Show status",
+      "webhookId": "b90c2c3b-f812-4338-9b54-7bc5b5506005"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Submit invoice": {
+      "main": [
+        [
+          {
+            "node": "Make invoice ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save PDF": {
+      "main": [
+        [
+          {
+            "node": "Run intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make invoice ID": {
+      "main": [
+        [
+          {
+            "node": "Save PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run intake": {
+      "main": [
+        [
+          {
+            "node": "Show status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "7HU0DMAfips3L6pI",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": -1,
+    "availableInMCP": false,
+    "redactCallerExecutions": true
+  },
+  "versionId": "fa3f587a-cc63-4fb8-a736-7bf376931356",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "BuUjpEptGdzFGSx4",
+  "tags": []
+}
