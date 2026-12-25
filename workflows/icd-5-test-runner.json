@@ -1,0 +1,921 @@
+{
+  "name": "ICD-5 Test runner",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Run test suite",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "This deletes all invoices, ledger, audit log and test results",
+              "fieldType": "checkbox",
+              "fieldName": "confirm_reset",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "icd-run-tests"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d2cd406d-999c-4b2d-b083-2d9053c805f8",
+      "name": "Run test suite",
+      "webhookId": "244cbab0-dcc1-4b36-a5d5-2abd5dc1b5a9"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        -224
+      ],
+      "id": "a32f10be-98cf-45ee-bb78-b9ad856fdabd",
+      "name": "Reset invoices",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6jAX1OKjOf7i5m1B",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "d57cebaf-d1a4-4094-bdf9-cbf50d59e944",
+      "name": "Reset ledger",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "m6ysrlX8V8vRDaFK",
+          "mode": "list",
+          "cachedResultName": "audit log",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/m6ysrlX8V8vRDaFK"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "event_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        -224
+      ],
+      "id": "9601b7a0-afa3-45f3-8802-aea354a88121",
+      "name": "Reset audit log",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4EIAsfKiqwUsnx7Z",
+          "mode": "list",
+          "cachedResultName": "test results",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4EIAsfKiqwUsnx7Z"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "test_case_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "a05379f6-b56e-46b3-bcc9-dee4ac523e1b",
+      "name": "Reset test results",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "UDZyFBtJorTtNsqS",
+          "mode": "list",
+          "cachedResultName": "purchase orders",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/UDZyFBtJorTtNsqS"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "po_number",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoiced_ex_gst_cents": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "po_number",
+              "displayName": "po_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "vendor_id",
+              "displayName": "vendor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount_ex_gst_cents",
+              "displayName": "amount_ex_gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoiced_ex_gst_cents",
+              "displayName": "invoiced_ex_gst_cents",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        -224
+      ],
+      "id": "f4460f46-0d8a-48f5-a637-7f5e9ac2d285",
+      "name": "Reset PO counters",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        928,
+        0
+      ],
+      "id": "cc118fa7-feba-421c-81bd-3787216d2496",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BZzBJwZykhVn7HoY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BZzBJwZykhVn7HoY",
+          "cachedResultName": "ICD-2 Process Invoice"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "=ICD-{{ $json.test_case_id }}",
+            "file_path": "=/home/node/.n8n-files/icd/pdfs/{{ $json.file_name }}",
+            "submitter_id": "={{ $json.submitter_id }}",
+            "sender_email": "={{ $json.sender_email }}",
+            "source": "test",
+            "test_case_id": "={{ $json.test_case_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "file_path",
+              "displayName": "file_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "submitter_id",
+              "displayName": "submitter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "test_case_id",
+              "displayName": "test_case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        256
+      ],
+      "id": "de9061f7-242b-40d0-95f6-ecd9a68f3f2c",
+      "name": "Run intake"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "JNOrXy8eoLpiHNmI",
+          "mode": "list",
+          "cachedResultName": "test cases",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/JNOrXy8eoLpiHNmI"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "test_case_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "run_order",
+        "orderByDirection": "ASC"
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        0
+      ],
+      "id": "464a9834-15d6-4d27-a4ca-aff24cb5cd1d",
+      "name": "Get test cases",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Get test cases').all()\n  .map((i) => i.json)\n  .filter((c) => ['Approve', 'Reject'].includes(c.approval_action))\n  .map((c) => ({\n    json: {\n      invoice_id: `ICD-${c.test_case_id}`,\n      approver_id: c.approval_by,\n      decision: c.approval_action,\n      callback_verified: String(c.callback_verified),\n      call_reference: c.call_reference ?? '',\n      comment: 'seeded test decision',\n    },\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -16
+      ],
+      "id": "b57aeb1a-0d36-43a4-b13c-88282e033403",
+      "name": "Seeded decisions"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "EoWIh2DvLiJYDucK",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/EoWIh2DvLiJYDucK",
+          "cachedResultName": "ICD-3 Approval"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_id": "={{ $json.invoice_id }}",
+            "approver_id": "={{ $json.approver_id }}",
+            "decision": "={{ $json.decision }}",
+            "callback_verified": "={{ $json.callback_verified }}",
+            "call_reference": "={{ $json.call_reference }}",
+            "comment": "={{ $json.comment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "approver_id",
+              "displayName": "approver_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "callback_verified",
+              "displayName": "callback_verified",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "call_reference",
+              "displayName": "call_reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        176
+      ],
+      "id": "40d700ab-af18-4508-aba6-7355654e6b9c",
+      "name": "Run decision"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "4l1NbzVbCd31wysO",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4l1NbzVbCd31wysO"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "invoice_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        176
+      ],
+      "id": "1bbc6885-bd0d-41b1-b118-8d65db9e1499",
+      "name": "Get invoices",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6jAX1OKjOf7i5m1B",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        176
+      ],
+      "id": "ac849ae2-468c-4c15-b830-1e76a450bf63",
+      "name": "Get ledger",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "4EIAsfKiqwUsnx7Z",
+          "mode": "list",
+          "cachedResultName": "test results",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/4EIAsfKiqwUsnx7Z"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "passed": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "test_case_id",
+              "displayName": "test_case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_final_status",
+              "displayName": "expected_final_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_final_status",
+              "displayName": "actual_final_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_flags",
+              "displayName": "expected_flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_flags",
+              "displayName": "actual_flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "passed",
+              "displayName": "passed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2192,
+        176
+      ],
+      "id": "e8ba90cc-bd06-4306-8423-4d9d394c4912",
+      "name": "Save results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Compare').all().map((i) => i.json);\nconst cases = rows.filter((r) => r.test_case_id !== 'LEDGER');\nconst failed = rows.filter((r) => !r.passed).map((r) => r.test_case_id);\nconst passed = cases.filter((r) => r.passed).length;\n\nreturn [{\n  json: {\n    title: `${passed}/${cases.length} test cases passed`,\n    message: failed.length ? `Failed: ${failed.join(', ')}` : 'Ledger check passed',\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2416,
+        176
+      ],
+      "id": "9ec3a770-abac-4fdd-92d9-b08871ca0ff0",
+      "name": "Summary"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        176
+      ],
+      "id": "de544599-b915-4d35-91c5-688e74980544",
+      "name": "Show summary",
+      "webhookId": "0f1f6c71-4d54-4fae-b08c-031e272bf13d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cases = $('Get test cases').all().map((i) => i.json);\nconst invoices = $('Get invoices').all().map((i) => i.json);\nconst ledger = $('Get ledger').all().map((i) => i.json);\nconst decisions = $('Run decision').all().map((i) => i.json);\n\nconst clean = (v) => String(v ?? '').trim();\nconst flagSet = (v) => clean(v).split(';').filter(Boolean).sort().join(';');\nconst runId = `RUN-${$execution.id}`;\n\nconst rows = cases.map((c) => {\n  const id = `ICD-${c.test_case_id}`;\n  const inv = invoices.find((i) => i.invoice_id === id);\n  const dec = decisions.find((d) => d.invoice_id === id);\n  const status = inv ? inv.status : 'MISSING';\n  const expected = flagSet(c.expected_flags);\n  const actual = flagSet(inv?.flags);\n  const problems = [];\n  if (status !== c.expected_final_status) problems.push('status');\n  if (actual !== expected) problems.push('flags');\n  if (clean(dec?.result) !== clean(c.expected_decision_result)) problems.push('decision');\n  return {\n    run_id: runId,\n    test_case_id: c.test_case_id,\n    expected_final_status: c.expected_final_status,\n    actual_final_status: status,\n    expected_flags: expected || 'NONE',\n    actual_flags: actual || 'NONE',\n    passed: problems.length === 0,\n    note: problems.length ? `mismatch: ${problems.join(', ')}; decision ${clean(dec?.result) || 'none'}` : '',\n  };\n});\n\n// Ledger totals expected by DESIGN.md section 7\nconst sum = (list, f) => list.reduce((t, r) => t + Number(r[f] || 0), 0);\nconst debits = sum(ledger, 'debit_cents');\nconst credits = sum(ledger, 'credit_cents');\nconst ap = sum(ledger.filter((r) => String(r.account_code) === '2100'), 'credit_cents');\nconst ok = ledger.length === 15 && debits === credits && ap === 2014469;\n\nrows.push({\n  run_id: runId, test_case_id: 'LEDGER',\n  expected_final_status: 'BALANCED', actual_final_status: ok ? 'BALANCED' : 'WRONG',\n  expected_flags: 'NONE', actual_flags: 'NONE', passed: ok,\n  note: `rows ${ledger.length}, debits ${debits}, credits ${credits}, AP ${ap}`,\n});\n\nreturn rows.map((json) => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1968,
+        176
+      ],
+      "id": "7969bd50-225a-468f-a042-d4cc7848e4cf",
+      "name": "Compare"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run test suite": {
+      "main": [
+        [
+          {
+            "node": "Reset invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset invoices": {
+      "main": [
+        [
+          {
+            "node": "Reset ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset ledger": {
+      "main": [
+        [
+          {
+            "node": "Reset audit log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset audit log": {
+      "main": [
+        [
+          {
+            "node": "Reset test results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset test results": {
+      "main": [
+        [
+          {
+            "node": "Reset PO counters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reset PO counters": {
+      "main": [
+        [
+          {
+            "node": "Get test cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Seeded decisions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Run intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run intake": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get test cases": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seeded decisions": {
+      "main": [
+        [
+          {
+            "node": "Run decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run decision": {
+      "main": [
+        [
+          {
+            "node": "Get invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get invoices": {
+      "main": [
+        [
+          {
+            "node": "Get ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ledger": {
+      "main": [
+        [
+          {
+            "node": "Compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save results": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary": {
+      "main": [
+        [
+          {
+            "node": "Show summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "node": "Save results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "91ed3ff1-72c0-4b96-bdd3-00719d85aa7e",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "oDiBpsYpVMMJmpmZ",
+  "tags": []
+}

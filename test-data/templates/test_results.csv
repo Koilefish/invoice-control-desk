@@ -1,0 +1,2 @@
+run_id,test_case_id,expected_final_status,actual_final_status,expected_flags,actual_flags,passed,note
+RUN-SAMPLE,TC00,AUTO_POSTED,AUTO_POSTED,NONE,NONE,true,sample
