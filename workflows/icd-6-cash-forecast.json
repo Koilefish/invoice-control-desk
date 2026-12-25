@@ -1,0 +1,148 @@
+{
+  "name": "ICD-6 Cash forecast",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cash-due forecast",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "As of date",
+              "fieldType": "date",
+              "fieldName": "as_of_date",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "icd-forecast"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb415d73-a8ed-44ad-b3fd-d4a67dd70c4e",
+      "name": "Run forecast",
+      "webhookId": "5909b784-4f3e-4510-85f9-1de0cc70ec37",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6jAX1OKjOf7i5m1B",
+          "mode": "list",
+          "cachedResultName": "ledger",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/6jAX1OKjOf7i5m1B"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "entry_id",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "016afd5b-7cae-43f5-8ecc-d8e12fa7cc52",
+      "name": "Get ledger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const asOf = String($('Run forecast').first().json.as_of_date ?? '').slice(0, 10);\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(asOf)) throw new Error('As-of date is missing');\n\nconst dayNumber = (d) => Date.parse(`${String(d).slice(0, 10)}T00:00:00Z`) / 86400000;\nconst buckets = [\n  { label: 'Overdue', max: -1, cents: 0 },\n  { label: 'Due in 0 to 7 days', max: 7, cents: 0 },\n  { label: 'Due in 8 to 14 days', max: 14, cents: 0 },\n  { label: 'Due in 15 to 30 days', max: 30, cents: 0 },\n  { label: 'Due after 30 days', max: Infinity, cents: 0 },\n];\n\nlet total = 0;\nfor (const { json: row } of $input.all()) {\n  if (String(row.account_code) !== '2100') continue;\n  const days = dayNumber(row.due_date) - dayNumber(asOf);\n  if (!Number.isFinite(days)) throw new Error(`No due date on ${row.entry_id}`);\n  const cents = Number(row.credit_cents);\n  buckets.find((b) => days <= b.max).cents += cents;\n  total += cents;\n}\n\nconst money = (c) => (c / 100).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');\nreturn [{\n  json: {\n    title: `Cash due as of ${asOf}: AUD ${money(total)}`,\n    message: buckets.map((b) => `${b.label}: AUD ${money(b.cents)}`).join('<br>'),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "667edbb2-93a3-49b9-99a8-8ab0e519d081",
+      "name": "Forecast"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        672,
+        0
+      ],
+      "id": "918ce727-45a7-4fef-98e2-0cf69940c4c9",
+      "name": "Form",
+      "webhookId": "932da682-c26f-474a-91a9-db1e35a99d6d",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run forecast": {
+      "main": [
+        [
+          {
+            "node": "Get ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ledger": {
+      "main": [
+        [
+          {
+            "node": "Forecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forecast": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "7HU0DMAfips3L6pI",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "c97076b0-3ada-4dba-bb31-728ac68e32f0",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "cvgtzCxN7NZyHc9k",
+  "tags": []
+}
