@@ -4,6 +4,7 @@
     {
       "parameters": {
         "formTitle": "Submit invoice",
+        "formDescription": "Invented test invoices only. The text is sent to Google's Gemini free tier.",
         "formFields": {
           "values": [
             {
@@ -14,9 +15,9 @@
               "requiredField": true
             },
             {
-              "fieldLabel": "Subimitter",
+              "fieldLabel": "Submitter",
               "fieldType": "dropdown",
-              "fieldName": "subimitter_id",
+              "fieldName": "submitter_id",
               "fieldOptions": {
                 "values": [
                   {
@@ -173,7 +174,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.first();\nconst key = Object.keys(item.binary ?? {})[0];\nif (!key) throw new Error('No file uploaded');\nconst file = item.binary[key];\n\nconst match = String(file.fileName ?? '').match(/^(TC\\d{2})\\.pdf$/i);\nif (!match) throw new Error('Only TC01.pdf to TC20.pdf can be read for now');\n\nconst invoiceId = `ICD-${$execution.id}`;\nreturn [{\n  json: {\n    invoice_id: invoiceId,\n    file_path: `/home/node/.n8n-files/icd/inbox/${invoiceId}.pdf`,\n    submitter_id: String(item.json.submitter_id).split(' ')[0],\n    sender_email: String(item.json.sender_email).trim(),\n    source: 'form',\n    test_case_id: match[1].toUpperCase(),\n  },\n  binary: { data: file },\n}];"
+        "jsCode": "const item = $input.first();\nconst key = Object.keys(item.binary ?? {})[0];\nif (!key) throw new Error('No file uploaded');\n\nconst submitterId = String(item.json.submitter_id ?? '').split(' ')[0];\nif (!/^P\\d{2}$/.test(submitterId)) throw new Error('Submitter is missing');\n\nconst invoiceId = `ICD-${$execution.id}`;\nreturn [{\n  json: {\n    invoice_id: invoiceId,\n    file_path: `/home/node/.n8n-files/icd/inbox/${invoiceId}.pdf`,\n    submitter_id: submitterId,\n    sender_email: String(item.json.sender_email).trim(),\n    source: 'form',\n    test_case_id: '',\n  },\n  binary: { data: item.binary[key] },\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -256,11 +257,9 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "7HU0DMAfips3L6pI",
     "callerPolicy": "workflowsFromSameOwner",
-    "executionTimeout": -1,
-    "availableInMCP": false,
-    "redactCallerExecutions": true
+    "availableInMCP": false
   },
-  "versionId": "fa3f587a-cc63-4fb8-a736-7bf376931356",
+  "versionId": "47e6ca03-c675-4359-825f-dc7bb9d74ef3",
   "meta": {
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
   },
