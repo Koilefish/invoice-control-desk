@@ -1025,9 +1025,10 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "errorWorkflow": "7HU0DMAfips3L6pI"
   },
-  "versionId": "8ef5848e-0746-4153-8d37-81a62746f0f8",
+  "versionId": "5e15fb63-d098-4487-9f22-0b251fed5621",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"

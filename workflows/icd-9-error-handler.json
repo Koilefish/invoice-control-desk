@@ -1,0 +1,175 @@
+{
+  "name": "ICD-9 Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -80
+      ],
+      "id": "3de6901d-3e8b-4ef9-89ea-91af72529808",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nconst ex = j.execution ?? {};\nconst err = ex.error ?? j.trigger?.error ?? {};\n\nreturn [{\n  json: {\n    event_id: `${$execution.id}-SYSTEM_ERROR`,\n    ts: new Date().toISOString(),\n    invoice_id: '',\n    execution_id: String(ex.id ?? ''),\n    workflow: j.workflow?.name ?? '',\n    event: 'SYSTEM_ERROR',\n    actor: 'system',\n    detail_json: JSON.stringify({\n      node: ex.lastNodeExecuted ?? err.node?.name ?? '',\n      message: err.message ?? '',\n      url: ex.url ?? '',\n    }),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -80
+      ],
+      "id": "90492345-4ce9-40a2-b071-6d05aed04163",
+      "name": "Build error event"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "m6ysrlX8V8vRDaFK",
+          "mode": "list",
+          "cachedResultName": "audit log",
+          "cachedResultUrl": "/projects/cQzFnh026g3D7q1u/datatables/m6ysrlX8V8vRDaFK"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ts",
+              "displayName": "ts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actor",
+              "displayName": "actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "detail_json",
+              "displayName": "detail_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        -80
+      ],
+      "id": "bd91d918-da98-4d84-9835-38e0267522f4",
+      "name": "Save error event"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build error event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build error event": {
+      "main": [
+        [
+          {
+            "node": "Save error event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2a17fb0d-3193-4753-9179-f35f8c4e2fbd",
+  "meta": {
+    "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
+  },
+  "nodeGroups": [],
+  "id": "7HU0DMAfips3L6pI",
+  "tags": []
+}

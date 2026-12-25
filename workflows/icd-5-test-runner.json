@@ -909,7 +909,8 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "errorWorkflow": "7HU0DMAfips3L6pI"
   },
   "versionId": "91ed3ff1-72c0-4b96-bdd3-00719d85aa7e",
   "meta": {

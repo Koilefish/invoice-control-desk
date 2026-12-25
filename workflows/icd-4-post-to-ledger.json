@@ -633,10 +633,14 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "7HU0DMAfips3L6pI"
   },
   "versionId": "5f0ab170-93a2-4d75-8af4-8b18dc8c5bcb",
   "meta": {
