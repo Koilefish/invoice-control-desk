@@ -11,6 +11,7 @@
               "fieldLabel": "Invoice PDF",
               "fieldType": "file",
               "fieldName": "invoice_pdf",
+              "multipleFiles": false,
               "acceptFileTypes": ".pdf",
               "requiredField": true
             },
@@ -259,7 +260,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "47e6ca03-c675-4359-825f-dc7bb9d74ef3",
+  "versionId": "5941894a-7c7c-4152-89a6-378cd5b0e2cb",
   "meta": {
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
   },
