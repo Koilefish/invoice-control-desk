@@ -163,6 +163,10 @@ Six invoices were tried during the project (TC01, TC03, TC09, TC11, TC13, TC17).
 
 All six come from one layout script. This is a spot check, **not an accuracy measure**.
 
+### Cash-due forecast: one manual check
+
+After a suite run, the forecast as of 2026-12-26 showed AUD 20,144.69 in total: 13,049.69 due in 0 to 7 days, 7,095.00 due in 8 to 14 days and nothing in the other groups. This matches the due dates and totals of the five posted test invoices. Other dates, including overdue amounts, were not tested.
+
 ### What the suite does not cover
 
 The suite would still pass 20/20 with any of these switched off: E1 (required fields), E2 (values found in the PDF text), domain mismatch, line sum, both PO matching flags, the unknown or already-decided invoice rule, the BSB comparison, the call reference requirement and the guard against posting twice. Some were checked by hand during the build. Boundary values, such as exactly AUD 5,000 or exactly 2% over a PO, were not tested, and neither was a successful approval after a call-back.
