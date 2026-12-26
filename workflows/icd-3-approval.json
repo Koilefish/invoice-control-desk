@@ -798,7 +798,7 @@
               "requiredField": true
             },
             {
-              "fieldLabel": "Bank change verified by phone, using the number in the vendor master",
+              "fieldLabel": "Bank details verified by phone, using a number already on file, not one from the invoice",
               "fieldType": "checkbox",
               "fieldName": "callback_verified",
               "fieldOptions": {
@@ -1020,7 +1020,7 @@
     "availableInMCP": false,
     "errorWorkflow": "7HU0DMAfips3L6pI"
   },
-  "versionId": "5e15fb63-d098-4487-9f22-0b251fed5621",
+  "versionId": "e250cd22-5e66-4630-aaed-8171cbb049ae",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "69c33244740fb1103a0b13ef509d7f6c169fbe9481c668741dd64b0628d4b11d"
