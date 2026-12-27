@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Bluegum Office Supplies Pty Ltd",
+  "vendor_abn": "88 512 938 476",
+  "invoice_number": "BOS-2026-0203",
+  "invoice_date": "2026-12-17",
+  "due_date": "2027-01-16",
+  "po_number": "PO-1002",
+  "currency": "AUD",
+  "contact_email": "accounts@bluegumoffice.example",
+  "bank_bsb": "000-102",
+  "bank_account": "10020002",
+  "lines": [
+    {
+      "description": "Filing cabinet key set",
+      "quantity": 2,
+      "unit_price": 100,
+      "line_total": 200
+    }
+  ],
+  "subtotal": 260,
+  "gst": 26,
+  "total": 286
+}
