@@ -6,7 +6,7 @@ Effort: S = one session, M = two or three, L = more.
 | # | Item | Value | Effort | Status |
 |---|---|---|---|---|
 | 1 | Hold near-duplicates: same vendor, total and invoice date, different number | High | S | Done (`f993252`) |
-| 2 | Test what the suite misses: exact limits (AUD 5,000, 2% over a PO, day 7 and 8), PO matching, line sum, domain mismatch, approval after a call-back | High | S | |
+| 2 | Test what the suite misses: exact limits (AUD 5,000, 2% over a PO, day 7 and 8), PO matching, line sum, domain mismatch, approval after a call-back | High | S | Partly done (`509922e`): PO matching, line sum, domain mismatch. Left: exact limits, approval after a call-back |
 | 3 | Reconciliation check: every posted invoice has its ledger rows, and PO totals agree with the ledger | High | S | |
 | 4 | Recheck the PO balance at approval, and count pending invoices against it | High | M | |
 | 5 | Show the approver the vendor, amount and flags before deciding | High | M | |
