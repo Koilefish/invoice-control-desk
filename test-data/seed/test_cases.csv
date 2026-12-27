@@ -19,3 +19,6 @@ TC17,17,TC17.pdf,P01,billing@coralcoastconsulting.example,Approve,P04,false,,UNK
 TC18,18,TC18.pdf,P01,accounts@bluegumoffice.example,,,,,ABN_INVALID,PENDING_APPROVAL,,PENDING_APPROVAL
 TC19,19,TC19.pdf,P01,accounts@ironbarkfm.example,,,,,,AUTO_POSTED,,AUTO_POSTED
 TC20,20,TC20.pdf,P01,accounts@ironbarkfm.example,,,,,SPLIT_SUSPECTED,PENDING_APPROVAL,,PENDING_APPROVAL
+TC21,21,TC21.pdf,P01,accounts@wattlecreek.example,,,,,NEAR_DUPLICATE,PENDING_APPROVAL,,PENDING_APPROVAL
+TC22,22,TC22.pdf,P01,accounts@wattlecreek.example,,,,,NO_PO,PENDING_APPROVAL,,PENDING_APPROVAL
+TC23,23,TC23.pdf,P01,accounts@wattlecreek.example,,,,,NO_PO,PENDING_APPROVAL,,PENDING_APPROVAL

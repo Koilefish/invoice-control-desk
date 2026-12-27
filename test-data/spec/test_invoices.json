@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for the 20 Invoice Control Desk test invoices. All names, ABNs, addresses and bank details are invented. Amounts are strings so no float rounding creeps in. tools/make_test_invoices.py reads this file.",
+  "_note": "Source of truth for the 23 Invoice Control Desk test invoices. All names, ABNs, addresses and bank details are invented. Amounts are strings so no float rounding creeps in. tools/make_test_invoices.py reads this file.",
   "meta": {
     "currency": "AUD",
     "gst_rate": "0.10",
@@ -45,7 +45,7 @@
       "REJECTED_BY_APPROVER": 1,
       "REJECTED_DUPLICATE": 2,
       "REJECTED_UNREADABLE": 2,
-      "PENDING_APPROVAL": 10
+      "PENDING_APPROVAL": 13
     },
     "ledger_rows": 15,
     "expense_cents": 1831335,
@@ -262,6 +262,29 @@
       "submitter_id": "P01",
       "amounts_check": {"subtotal": "3600.00", "gst": "360.00", "total": "3960.00"},
       "expected": {"flags": ["SPLIT_SUSPECTED"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC21", "run_order": 21, "title": "Near-duplicate: TC03 resent with a new number",
+      "same_as": "TC03", "invoice_number": "WC-0927A",
+      "submitter_id": "P01",
+      "expected": {"flags": ["NEAR_DUPLICATE"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC22", "run_order": 22, "title": "Not a near-duplicate: same total as TC03, different date",
+      "same_as": "TC03", "invoice_number": "WC-0951", "invoice_date": "2026-12-12", "po_number": null,
+      "submitter_id": "P01",
+      "expected": {"flags": ["NO_PO"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC23", "run_order": 23, "title": "Not a near-duplicate: same date as TC03, different total",
+      "same_as": "TC03", "invoice_number": "WC-0952", "po_number": null,
+      "lines": [
+        {"description": "Corporate lunch platter (per head)", "quantity": "30", "unit_price": "17.51"},
+        {"description": "Beverage service and staff", "quantity": "1", "unit_price": "250.50"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "775.80", "gst": "77.58", "total": "853.38"},
+      "expected": {"flags": ["NO_PO"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
     }
   ]
 }

@@ -2,7 +2,7 @@
 """Make the Invoice Control Desk test data from test-data/spec/test_invoices.json.
 
 Writes:
-  test-data/pdfs/TCxx.pdf       20 test invoices (text PDFs, one scanned image, one corrupt file)
+  test-data/pdfs/TCxx.pdf       23 test invoices (text PDFs, one scanned image, one corrupt file)
   test-data/fixtures/TCxx.json  what the extractor should return for each readable invoice
   test-data/seed/*.csv          vendors, purchase_orders, people, test_cases (for n8n Data Tables)
 
@@ -270,6 +270,12 @@ def simulate(spec, vendors, invs):
                     rows.append(row)
                     results[inv["id"]] = row
                     continue
+                # D2: same vendor, total and invoice date as an earlier invoice, but a different number.
+                if any(p["vendor_id"] == row["vendor_id"] and p["norm"] != row["norm"]
+                       and p["date"] == inv["invoice_date"] and p["tot"] == tot
+                       and p["status"] not in ("REJECTED_UNREADABLE", "EXTRACTION_FAILED",
+                                               "REJECTED_DUPLICATE") for p in rows):
+                    flags.append("NEAR_DUPLICATE")
                 if (digits(inv["bank_bsb"]), digits(inv["bank_account"])) != \
                         (digits(vendor["bsb"]), digits(vendor["account_number"])):
                     flags.append("BANK_CHANGED")
