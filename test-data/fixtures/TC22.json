@@ -1,0 +1,29 @@
+{
+  "vendor_name": "Wattle Creek Catering Pty Ltd",
+  "vendor_abn": "46 945 027 318",
+  "invoice_number": "WC-0951",
+  "invoice_date": "2026-12-12",
+  "due_date": "2027-01-11",
+  "po_number": null,
+  "currency": "AUD",
+  "contact_email": "accounts@wattlecreek.example",
+  "bank_bsb": "000-104",
+  "bank_account": "10040004",
+  "lines": [
+    {
+      "description": "Corporate lunch platter (per head)",
+      "quantity": 35,
+      "unit_price": 17.51,
+      "line_total": 612.85
+    },
+    {
+      "description": "Beverage service and staff",
+      "quantity": 1,
+      "unit_price": 250.5,
+      "line_total": 250.5
+    }
+  ],
+  "subtotal": 863.35,
+  "gst": 86.34,
+  "total": 949.69
+}
