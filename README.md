@@ -17,7 +17,7 @@ This project turns those checks into written rules that run the same way every t
 ```mermaid
 flowchart TD
   S["Submit form: PDF, submitter, sender email"] --> T["Extract PDF text"]
-  R["Test runner: 23 seeded cases"] --> T
+  R["Test runner: 27 seeded cases"] --> T
   T -->|no readable text| U["REJECTED_UNREADABLE"]
   T -->|form submission| G["Gemini: text to fields"]
   T -->|test run| F["Fixture: saved fields"]
@@ -44,7 +44,7 @@ Invoices are saved to the `invoices` table with their status and flags. That tab
 | ICD-2 Process invoice | Reading, validation, control rules, routing |
 | ICD-3 Approval | Approval form and decision rules |
 | ICD-4 Post to ledger | Balanced journal: expense, GST paid, accounts payable |
-| ICD-5 Test runner | Resets the data and runs the 23 cases |
+| ICD-5 Test runner | Resets the data and runs the 27 cases |
 | ICD-6 Cash forecast | Accounts payable grouped by days until due |
 | ICD-9 Error handler | Logs crashes to the audit log |
 
@@ -132,7 +132,7 @@ Use invented invoices only. The invoice text is sent to Google's Gemini free tie
 
 > **Warning:** this deletes every row in `invoices`, `ledger`, `audit log` and `test results`, and resets the purchase order totals. It asks for no sign-in.
 
-Open `http://127.0.0.1:5678/form/icd-run-tests`, tick the box and submit. Expected: `23/23 test cases passed` and `Ledger check passed`.
+Open `http://127.0.0.1:5678/form/icd-run-tests`, tick the box and submit. Expected: `27/27 test cases passed` and `Ledger check passed`.
 
 ### Other forms
 
@@ -145,9 +145,9 @@ To stop: `sudo docker compose down`. Data stays in the `n8n_data` volume, which 
 
 Details are in [test-data/results](test-data/results/RESULTS.md).
 
-### Seeded suite: 23/23 on fixture data
+### Seeded suite: 27/27 on fixture data
 
-Code tested: commit `f993252`, 27 December 2026. All 23 cases and the ledger check passed: 15 ledger rows, debits, credits and accounts payable each AUD 20,144.69.
+Code tested: commit `509922e`, 27 December 2026. All 27 cases and the ledger check passed: 15 ledger rows, debits, credits and accounts payable each AUD 20,144.69.
 
 **The suite does not test AI reading.** It uses fixture files written by the same script that made the PDFs. It shows that these control rules give the expected results on these cases.
 
@@ -170,11 +170,11 @@ After a suite run, the forecast as of 2026-12-26 showed AUD 20,144.69 in total: 
 
 ### What the suite does not cover
 
-The suite would still pass 23/23 with any of these switched off: E1 (required fields), E2 (values found in the PDF text), domain mismatch, line sum, both PO matching flags, the unknown or already-decided invoice rule, the BSB comparison, the call reference requirement and the guard against posting twice. Some were checked by hand during the build. Boundary values, such as exactly AUD 5,000 or exactly 2% over a PO, were not tested, and neither was a successful approval after a call-back. Whether the near-duplicate check ignores rejected and unreadable invoices is not tested. Approving a near-duplicate was checked by hand once (TC21).
+The suite would still pass 27/27 with any of these switched off: E1 (required fields), E2 (values found in the PDF text), the part of the line sum check for a missing quantity or price, the unknown or already-decided invoice rule, the BSB comparison, the call reference requirement and the guard against posting twice. Some were checked by hand during the build. Boundary values, such as exactly AUD 5,000 or exactly 2% over a PO, were not tested, and neither was a successful approval after a call-back. Whether the near-duplicate check ignores rejected and unreadable invoices is not tested. Approving a near-duplicate was checked by hand once (TC21).
 
 ## Screenshots
 
-![Test suite result: 23/23 passed](docs/screenshots/test-suite.png)
+![Test suite result: 27/27 passed](docs/screenshots/test-suite.png)
 
 ![Approval form](docs/screenshots/approval-form.png)
 
@@ -215,7 +215,7 @@ Planned improvements are listed in [BACKLOG.md](BACKLOG.md).
 
 - Posting is not all-or-nothing, `AUTO_POSTED` is saved before posting, and the audit log is not enforced as append-only.
 - Simultaneous copies and requests from a malicious web page to the local forms were not tried.
-- The test runner does not compare the status straight after intake, and its title can read 23/23 while the ledger check fails.
+- The test runner does not compare the status straight after intake, and its title can read 27/27 while the ledger check fails.
 
 **Forecast and data**
 

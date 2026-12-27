@@ -2,7 +2,7 @@
 """Make the Invoice Control Desk test data from test-data/spec/test_invoices.json.
 
 Writes:
-  test-data/pdfs/TCxx.pdf       23 test invoices (text PDFs, one scanned image, one corrupt file)
+  test-data/pdfs/TCxx.pdf       27 test invoices (text PDFs, one scanned image, one corrupt file)
   test-data/fixtures/TCxx.json  what the extractor should return for each readable invoice
   test-data/seed/*.csv          vendors, purchase_orders, people, test_cases (for n8n Data Tables)
 
@@ -185,6 +185,8 @@ def build(spec):
             lines.append({"description": ln["description"], "quantity": qty,
                           "unit_price": price, "line_total": lt})
             subtotal += lt
+        if "subtotal" in ov:  # printed subtotal that does not match the lines
+            subtotal = D(ov["subtotal"])
         gst = q2(subtotal * D(spec["meta"]["gst_rate"]))
         if "gst" in ov:
             gst = D(ov["gst"])

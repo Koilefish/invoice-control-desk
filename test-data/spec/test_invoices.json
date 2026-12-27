@@ -1,5 +1,5 @@
 {
-  "_note": "Source of truth for the 23 Invoice Control Desk test invoices. All names, ABNs, addresses and bank details are invented. Amounts are strings so no float rounding creeps in. tools/make_test_invoices.py reads this file.",
+  "_note": "Source of truth for the 27 Invoice Control Desk test invoices. All names, ABNs, addresses and bank details are invented. Amounts are strings so no float rounding creeps in. tools/make_test_invoices.py reads this file.",
   "meta": {
     "currency": "AUD",
     "gst_rate": "0.10",
@@ -45,7 +45,7 @@
       "REJECTED_BY_APPROVER": 1,
       "REJECTED_DUPLICATE": 2,
       "REJECTED_UNREADABLE": 2,
-      "PENDING_APPROVAL": 13
+      "PENDING_APPROVAL": 17
     },
     "ledger_rows": 15,
     "expense_cents": 1831335,
@@ -285,6 +285,48 @@
       "submitter_id": "P01",
       "amounts_check": {"subtotal": "775.80", "gst": "77.58", "total": "853.38"},
       "expected": {"flags": ["NO_PO"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC24", "run_order": 24, "title": "PO number that is not in the table",
+      "supplier": "V02", "po_number": "PO-9999", "invoice_number": "BOS-2026-0201", "invoice_date": "2026-12-15", "terms_days": 30,
+      "lines": [
+        {"description": "Desk organiser set", "quantity": "10", "unit_price": "30.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "300.00", "gst": "30.00", "total": "330.00"},
+      "expected": {"flags": ["PO_NOT_FOUND"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC25", "run_order": 25, "title": "PO that belongs to another vendor",
+      "supplier": "V02", "po_number": "PO-1005", "invoice_number": "BOS-2026-0202", "invoice_date": "2026-12-16", "terms_days": 30,
+      "lines": [
+        {"description": "Whiteboard markers (box)", "quantity": "20", "unit_price": "20.00"}
+      ],
+      "submitter_id": "P01",
+      "amounts_check": {"subtotal": "400.00", "gst": "40.00", "total": "440.00"},
+      "expected": {"flags": ["PO_VENDOR_MISMATCH"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC26", "run_order": 26, "title": "Lines do not add up to the printed subtotal",
+      "supplier": "V02", "po_number": "PO-1002", "invoice_number": "BOS-2026-0203", "invoice_date": "2026-12-17", "terms_days": 30,
+      "lines": [
+        {"description": "Filing cabinet key set", "quantity": "2", "unit_price": "100.00"}
+      ],
+      "submitter_id": "P01",
+      "overrides": {"subtotal": "260.00"},
+      "amounts_check": {"subtotal": "260.00", "gst": "26.00", "total": "286.00"},
+      "expected": {"flags": ["LINE_SUM_MISMATCH"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
+    },
+    {
+      "id": "TC27", "run_order": 27, "title": "Sender email from an unrelated domain",
+      "supplier": "V02", "po_number": "PO-1002", "invoice_number": "BOS-2026-0204", "invoice_date": "2026-12-18", "terms_days": 30,
+      "lines": [
+        {"description": "Stapler and punch bundle", "quantity": "5", "unit_price": "30.00"}
+      ],
+      "submitter_id": "P01",
+      "sender_email": "billing@paperhub.example",
+      "amounts_check": {"subtotal": "150.00", "gst": "15.00", "total": "165.00"},
+      "expected": {"flags": ["DOMAIN_MISMATCH"], "status_after_intake": "PENDING_APPROVAL", "decision_result": "", "final_status": "PENDING_APPROVAL"}
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Bluegum Office Supplies Pty Ltd",
+  "vendor_abn": "88 512 938 476",
+  "invoice_number": "BOS-2026-0202",
+  "invoice_date": "2026-12-16",
+  "due_date": "2027-01-15",
+  "po_number": "PO-1005",
+  "currency": "AUD",
+  "contact_email": "accounts@bluegumoffice.example",
+  "bank_bsb": "000-102",
+  "bank_account": "10020002",
+  "lines": [
+    {
+      "description": "Whiteboard markers (box)",
+      "quantity": 20,
+      "unit_price": 20,
+      "line_total": 400
+    }
+  ],
+  "subtotal": 400,
+  "gst": 40,
+  "total": 440
+}

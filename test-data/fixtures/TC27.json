@@ -1,0 +1,23 @@
+{
+  "vendor_name": "Bluegum Office Supplies Pty Ltd",
+  "vendor_abn": "88 512 938 476",
+  "invoice_number": "BOS-2026-0204",
+  "invoice_date": "2026-12-18",
+  "due_date": "2027-01-17",
+  "po_number": "PO-1002",
+  "currency": "AUD",
+  "contact_email": "accounts@bluegumoffice.example",
+  "bank_bsb": "000-102",
+  "bank_account": "10020002",
+  "lines": [
+    {
+      "description": "Stapler and punch bundle",
+      "quantity": 5,
+      "unit_price": 30,
+      "line_total": 150
+    }
+  ],
+  "subtotal": 150,
+  "gst": 15,
+  "total": 165
+}
