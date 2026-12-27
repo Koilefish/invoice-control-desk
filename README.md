@@ -17,7 +17,7 @@ This project turns those checks into written rules that run the same way every t
 ```mermaid
 flowchart TD
   S["Submit form: PDF, submitter, sender email"] --> T["Extract PDF text"]
-  R["Test runner: 20 seeded cases"] --> T
+  R["Test runner: 23 seeded cases"] --> T
   T -->|no readable text| U["REJECTED_UNREADABLE"]
   T -->|form submission| G["Gemini: text to fields"]
   T -->|test run| F["Fixture: saved fields"]
@@ -44,7 +44,7 @@ Invoices are saved to the `invoices` table with their status and flags. That tab
 | ICD-2 Process invoice | Reading, validation, control rules, routing |
 | ICD-3 Approval | Approval form and decision rules |
 | ICD-4 Post to ledger | Balanced journal: expense, GST paid, accounts payable |
-| ICD-5 Test runner | Resets the data and runs the 20 cases |
+| ICD-5 Test runner | Resets the data and runs the 23 cases |
 | ICD-6 Cash forecast | Accounts payable grouped by days until due |
 | ICD-9 Error handler | Logs crashes to the audit log |
 
@@ -54,6 +54,7 @@ Invoices are saved to the `invoices` table with their status and flags. That tab
 |---|---|
 | Unreadable PDF, or missing or invalid fields | Rejected |
 | Same vendor and invoice number as before | Rejected |
+| Same vendor, total and invoice date as an earlier invoice, different number | Held for approval |
 | Invalid ABN, unknown vendor, wrong or look-alike email domain | Held; cannot be approved, only rejected |
 | Line, GST or total arithmetic wrong | Held; cannot be approved, only rejected |
 | Bank details missing or different from the vendor record | Held; approval needs a call-back tick and reference |
@@ -131,7 +132,7 @@ Use invented invoices only. The invoice text is sent to Google's Gemini free tie
 
 > **Warning:** this deletes every row in `invoices`, `ledger`, `audit log` and `test results`, and resets the purchase order totals. It asks for no sign-in.
 
-Open `http://127.0.0.1:5678/form/icd-run-tests`, tick the box and submit. Expected: `20/20 test cases passed` and `Ledger check passed`.
+Open `http://127.0.0.1:5678/form/icd-run-tests`, tick the box and submit. Expected: `23/23 test cases passed` and `Ledger check passed`.
 
 ### Other forms
 
@@ -142,17 +143,17 @@ To stop: `sudo docker compose down`. Data stays in the `n8n_data` volume, which 
 
 ## Test results
 
-Code tested: commit `1d2d601`, 26 December 2026. Details are in [test-data/results](test-data/results/RESULTS.md).
+Details are in [test-data/results](test-data/results/RESULTS.md).
 
-### Seeded suite: 20/20 on fixture data
+### Seeded suite: 23/23 on fixture data
 
-All 20 cases and the ledger check passed: 15 ledger rows, debits, credits and accounts payable each AUD 20,144.69.
+Code tested: commit `f993252`, 27 December 2026. All 23 cases and the ledger check passed: 15 ledger rows, debits, credits and accounts payable each AUD 20,144.69.
 
 **The suite does not test AI reading.** It uses fixture files written by the same script that made the PDFs. It shows that these control rules give the expected results on these cases.
 
 ### Gemini 3.5 Flash Lite: tried on six invoices
 
-Six invoices were tried during the project (TC01, TC03, TC09, TC11, TC13, TC17). Results were checked and recorded for four of them on the tested code:
+Six invoices were tried during the project (TC01, TC03, TC09, TC11, TC13, TC17). Results were checked and recorded for four of them on commit `1d2d601`, before the near-duplicate check was added:
 
 | Case | Status | Flags |
 |---|---|---|
@@ -169,17 +170,19 @@ After a suite run, the forecast as of 2026-12-26 showed AUD 20,144.69 in total: 
 
 ### What the suite does not cover
 
-The suite would still pass 20/20 with any of these switched off: E1 (required fields), E2 (values found in the PDF text), domain mismatch, line sum, both PO matching flags, the unknown or already-decided invoice rule, the BSB comparison, the call reference requirement and the guard against posting twice. Some were checked by hand during the build. Boundary values, such as exactly AUD 5,000 or exactly 2% over a PO, were not tested, and neither was a successful approval after a call-back.
+The suite would still pass 23/23 with any of these switched off: E1 (required fields), E2 (values found in the PDF text), domain mismatch, line sum, both PO matching flags, the unknown or already-decided invoice rule, the BSB comparison, the call reference requirement and the guard against posting twice. Some were checked by hand during the build. Boundary values, such as exactly AUD 5,000 or exactly 2% over a PO, were not tested, and neither was a successful approval after a call-back. Whether the near-duplicate check ignores rejected and unreadable invoices is not tested. Approving a near-duplicate was checked by hand once (TC21).
 
 ## Screenshots
 
-![Test suite result: 20/20 passed](docs/screenshots/test-suite.png)
+![Test suite result: 23/23 passed](docs/screenshots/test-suite.png)
 
 ![Approval form](docs/screenshots/approval-form.png)
 
 ![Cash-due forecast](docs/screenshots/cash-forecast.png)
 
 ## Limitations
+
+Planned improvements are listed in [BACKLOG.md](BACKLOG.md).
 
 **Identity and approval**
 
@@ -190,7 +193,8 @@ The suite would still pass 20/20 with any of these switched off: E1 (required fi
 
 **Fraud and duplicates**
 
-- Only the same vendor and normalised invoice number counts as a duplicate. A resent copy with a changed number can post automatically.
+- An invoice is rejected as a duplicate only when the vendor and normalised number match. With a different number it is held only if the vendor, total and invoice date all match, so a copy with a new number and a changed total or date can still post automatically.
+- Two genuine invoices with the same total and date are also held. The approval form does not show which invoice was matched; that is recorded in `flags_json` in the `invoices` table.
 - `BOS-2026-0117` and `BOS-2026-117` are treated as different, while `INV-11-2` matches `INV-1-12`. A corrected invoice needs a new number, and a fake invoice can use up a future one.
 - False bank details shown in a picture, with genuine details in hidden text, would pass. A person has to view the PDF.
 - A duplicate does not record changed bank details.
@@ -211,7 +215,7 @@ The suite would still pass 20/20 with any of these switched off: E1 (required fi
 
 - Posting is not all-or-nothing, `AUTO_POSTED` is saved before posting, and the audit log is not enforced as append-only.
 - Simultaneous copies and requests from a malicious web page to the local forms were not tried.
-- The test runner does not compare the status straight after intake, and its title can read 20/20 while the ledger check fails.
+- The test runner does not compare the status straight after intake, and its title can read 23/23 while the ledger check fails.
 
 **Forecast and data**
 
